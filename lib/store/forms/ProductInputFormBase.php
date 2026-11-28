@@ -1,4 +1,5 @@
 <?php
+include_once("input/validators/SingleScriptValidator.php");
 include_once("forms/InputForm.php");
 include_once("forms/SEOInputGroup.php");
 include_once("input/DataInputFactory.php");
@@ -50,6 +51,8 @@ class ProductInputFormBase extends InputForm
         }
 
         $field = DataInputFactory::Create(InputType::TEXT, "product_name", "Title", 1);
+        //one alphabet per word (no Latin look-alikes in a Cyrillic word)
+        $field->setValidator(new SingleScriptValidator());
         $field->getRenderer()->input()->setAttribute("size", "50em");
         $this->addInput($field);
 

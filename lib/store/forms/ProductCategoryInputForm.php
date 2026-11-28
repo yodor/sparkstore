@@ -1,4 +1,5 @@
 <?php
+include_once("input/validators/SingleScriptValidator.php");
 include_once("forms/InputForm.php");
 include_once("forms/SEOInputGroup.php");
 include_once("store/beans/ProductCategoriesBean.php");
@@ -12,6 +13,8 @@ class ProductCategoryInputForm extends InputForm
         parent::__construct();
 
         $field = DataInputFactory::Create(InputType::TEXT, "category_name", "Category Name", 1);
+        //one alphabet per word (no Latin look-alikes in a Cyrillic word)
+        $field->setValidator(new SingleScriptValidator());
         $this->addInput($field);
 
         $field = DataInputFactory::Create(InputType::NESTED_SELECT, "parentID", "Parent Category", 1);
