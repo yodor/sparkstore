@@ -1,4 +1,5 @@
 <?php
-//the products list (a site names its subclass in its own path file)
+//the products list - the site's list content when it has one (ProductContent::Use)
 include_once("store/templates/modules/products/content/ProductListContent.php");
-$config = ProductListContent::Configure();
+$class = ProductListContent::ContentClass();
+$config = $class::Configure();

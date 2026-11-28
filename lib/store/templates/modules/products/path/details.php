@@ -1,5 +1,6 @@
 <?php
-//a product: /products/<prodID>/<slug>/ - a site sets its own subclass in its own path/details.php
+//a product: /products/<prodID>/<slug>/ - the site's product content when it has one (ProductContent::Use)
 include_once("store/templates/modules/products/content/ProductDetailsContent.php");
-$config = ProductDetailsContent::Configure();
+$class = ProductDetailsContent::ContentClass();
+$config = $class::Configure();
 $config->requireAuth = false;

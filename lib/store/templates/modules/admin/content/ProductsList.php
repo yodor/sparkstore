@@ -14,23 +14,23 @@ include_once("store/utils/DownloadCSVProducts.php");
 include_once("components/InlineScript.php");
 include_once("store/beans/ProductViewLogBean.php");
 include_once("store/utils/CatalogParts.php");
+include_once("components/renderers/cells/TableCell.php");
 
 class ScrollTopCookiesScript extends InlineScript implements IPageComponent
 {
     protected function finalize() : void
     {
         $code = <<<JS
+        //back from the editor: the list where it was (window.scrollY - window.scrollTop does not exist)
         document.querySelectorAll("[action='Edit']").forEach((element)=>{
-            element.addEventListener("click", (event)=>{
-                Cookies.set('scrollTop', window.scrollTop, { expires: 0 });
+            element.addEventListener("click", ()=>{
+                Cookies.set('scrollY', window.scrollY, { expires: 0 });
             });
-        })
-        
-        let scrollTop = Cookies.get('scrollTop');
-        
-        if (scrollTop) {
-            window.scrollTo(0, scrollTop);
-            Cookies.remove('scrollTop');
+        });
+        let scrollY = Cookies.get('scrollY');
+        if (scrollY) {
+            window.scrollTo(0, scrollY);
+            Cookies.remove('scrollY');
         }
 JS;
         $this->setCode($code);
@@ -209,6 +209,10 @@ class ProductsList extends BeanList {
         $qry->stmt->alias("(SELECT pp.ppID FROM product_photos pp WHERE pp.prodID = p.prodID ORDER BY pp.position ASC LIMIT 1)", "cover_photo");
 
         $qry->stmt->columns("pc.category_name", "pvl.order_counter", "pvl.view_counter");
+        //the category with its parents (Books > Fiction > Novels) - shown in the category column
+        $qry->stmt->alias("(SELECT GROUP_CONCAT(parent.category_name ORDER BY parent.lft SEPARATOR ' > ')
+            FROM product_categories node JOIN product_categories parent ON node.lft BETWEEN parent.lft AND parent.rgt
+            WHERE node.catID = p.catID)", "category_path");
 
         $qry->stmt->from(" products p ")
             ->leftJoin("product_categories pc")->on("pc.catID = p.catID")
@@ -449,6 +453,17 @@ class ProductsList extends BeanList {
         $tableView->getColumn("cover_photo")->setCellRenderer($ticr1);
 
         $tableView->getColumn("visible")->setCellRenderer(new BooleanCell("Yes", "No"));
+
+        //the category column: the path of the category (its parents first)
+        if ($tableView->haveColumn("category_name")) {
+            $tableView->getColumn("category_name")->setCellRenderer(new class extends TableCell {
+                public function setData(array $data) : void
+                {
+                    parent::setData($data);
+                    $this->setText((string)($data["category_path"] ?? $data["category_name"] ?? ""));
+                }
+            });
+        }
 
     }
 }

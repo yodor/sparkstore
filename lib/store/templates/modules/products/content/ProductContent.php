@@ -12,9 +12,42 @@ include_once("utils/SEOData.php");
  * Base of the products module contents (StorePage frame): the category branch of the page, the breadcrumb, the
  * main menu selection by category (IMenuAddresses) and the title / description from the categories (their seo
  * title and description, the deepest one that has them).
+ *
+ * A site that has its own list or product content (a subclass) names it in its site init - the store path files
+ * of the products module use it:
+ *
+ *     ProductListContent::Use("MobileProductList", "class/templates/modules/products/content/MobileProductList.php");
+ *     ProductDetailsContent::Use("MobileProductDetailsContent", "class/templates/modules/products/content/MobileProductDetailsContent.php");
  */
 abstract class ProductContent extends TemplateContent implements IMenuAddresses
 {
+    /**
+     * The site's contents: base class => array(subclass, its file)
+     * @var array<string, array{0: string, 1: string}>
+     */
+    protected static array $siteContents = array();
+
+    /**
+     * The site's subclass of this content and its file (included only when a products page uses it)
+     */
+    public static function Use(string $class, string $file) : void
+    {
+        ProductContent::$siteContents[static::class] = array($class, $file);
+    }
+
+    /**
+     * The content class of the store path files: the site's subclass (Use), else this class
+     * @throws Exception the site's class is not a subclass of this one
+     */
+    public static function ContentClass() : string
+    {
+        if (!isset(ProductContent::$siteContents[static::class])) return static::class;
+        [$class, $file] = ProductContent::$siteContents[static::class];
+        include_once($file);
+        if (!is_a($class, static::class, true)) throw new Exception("$class is not a " . static::class);
+        return $class;
+    }
+
     protected ?ProductCategoriesBean $product_categories = null;
 
     /**

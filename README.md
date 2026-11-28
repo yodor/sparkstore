@@ -53,6 +53,21 @@ its columns, filters, search columns or row actions, the product editor none of 
 orders the list columns with `listFields` - columns of a disabled part are dropped. The storefront follows the data.
 `lib/store/utils/CatalogParts.php` lists what each part covers.
 
+## A site's own product pages
+
+The products module's path files (home, category, promos, search, details) are the store's; a site with its own
+list or product content (a subclass of `ProductListContent` / `ProductDetailsContent`) names it in its site init -
+the class name and its file, included only when a products page uses it:
+
+```php
+ProductListContent::Use("BookshopProductList", "class/templates/modules/products/content/BookshopProductList.php");
+ProductDetailsContent::Use("BookshopProductDetails", "class/templates/modules/products/content/BookshopProductDetails.php");
+```
+
+The admin product editor is the store's `ProductInputForm` (with the catalog parts of the site); a site changes it in
+its `store.products` path file with an observer (mobilevrati: the brand labelled 'Partner', a buy price input).
+Ctrl+S / Cmd+S saves the editor.
+
 ## The products view and promotions
 
 The storefront reads the products from the view `sellable_products` (`SellableProducts`), built from `ProductsSQL`

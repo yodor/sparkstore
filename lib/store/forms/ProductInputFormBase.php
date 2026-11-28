@@ -59,11 +59,6 @@ class ProductInputFormBase extends InputForm
         $field = DataInputFactory::Create(InputType::MCE_TEXTAREA, "product_description", "Description", 0);
         $this->addInput($field);
 
-        $field = DataInputFactory::Create(InputType::TEXT, "conversionID", "Conversion Tag", 0);
-        $field->getRenderer()->input()->setAttribute("size", "50em");
-        $field->getRenderer()->input()->setAttribute("placeholder", "AW-CONVERSION_ID/CONVERSION_LABEL");
-        $this->addInput($field);
-
         $field = DataInputFactory::Create(InputType::TEXT, "price", "Sell Price", 1);
         $field->setValidator(new NumericValidator(false,false));
         $field->setValue(0.0);
