@@ -4,6 +4,7 @@ include_once("components/Container.php");
 include_once("components/TextComponent.php");
 include_once("beans/ConfigBean.php");
 include_once("store/components/CategoryNavigation.php");
+include_once("store/utils/ShoppingList.php");
 
 /**
  * The home of a store site (main module path 'home') - the default of the store; a site sets its own content in
@@ -40,7 +41,7 @@ class StoreHome extends TemplateContent
         $this->cmp->items()->append($navigation);
 
         //the cart 'continue shopping' comes back here
-        Session::SetIfActive("shopping.list", URL::Requested()->toString());
+        ShoppingList::Remember(URL::Requested()->toString());
     }
 
     public function component(): Component

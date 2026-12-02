@@ -6,6 +6,7 @@ include_once("store/utils/cart/Cart.php");
 include_once("store/utils/cart/CartEntry.php");
 include_once("store/utils/SellableItem.php");
 include_once("store/utils/url/ProductListURL.php");
+include_once("store/utils/ShoppingList.php");
 include_once("input/renderers/Input.php");
 
 /**
@@ -44,8 +45,7 @@ class CheckoutCart extends CheckoutContent
             $this->navigation(CheckoutContent::NAV_LEFT, tr("Empty the cart"), "empty", "javascript:document.forms.CartClear.submit();");
         }
 
-        $href = (string)Session::Get("shopping.list", (new ProductListURL())->toString());
-        $this->navigation(CheckoutContent::NAV_CENTER, tr("Continue shopping"), "continue_shopping", $href);
+        $this->navigation(CheckoutContent::NAV_CENTER, tr("Continue shopping"), "continue_shopping", ShoppingList::URL());
 
         if ($cart->itemsCount() > 0) {
             //the cashier: confirm opens what is missing (login, delivery ...)
@@ -70,12 +70,12 @@ class CheckoutCart extends CheckoutContent
                     $this->add($cart);
                     //the first product of a visitor (no list remembered without a session): 'continue shopping'
                     //goes back to the page it was added from
-                    if (!Session::Contains("shopping.list")) {
+                    if (!ShoppingList::Contains()) {
                         $referer = (string)($_SERVER["HTTP_REFERER"] ?? "");
                         $host = (string)parse_url("//" . ($_SERVER["HTTP_HOST"] ?? ""), PHP_URL_HOST);
                         if ($referer !== "" && $host !== "" && strcasecmp((string)parse_url($referer, PHP_URL_HOST), $host) === 0) {
                             $query = (string)parse_url($referer, PHP_URL_QUERY);
-                            Session::Set("shopping.list", (string)parse_url($referer, PHP_URL_PATH) . (($query !== "") ? "?" . $query : ""));
+                            ShoppingList::Remember((string)parse_url($referer, PHP_URL_PATH) . (($query !== "") ? "?" . $query : ""));
                         }
                     }
                     break;

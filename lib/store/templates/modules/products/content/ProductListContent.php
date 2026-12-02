@@ -10,6 +10,7 @@ include_once("store/beans/ProductViewLogBean.php");
 include_once("store/utils/url/CategoryURL.php");
 include_once("store/utils/url/ProductListURL.php");
 include_once("store/utils/url/ProductSearchURL.php");
+include_once("store/utils/ShoppingList.php");
 include_once("store/components/renderers/items/ProductListItem.php");
 include_once("store/components/ProductListFilter.php");
 include_once("store/forms/ProductListFilterInputForm.php");
@@ -444,7 +445,7 @@ class ProductListContent extends ProductContent
         if (mb_strlen($description) > 0) $page?->setMetaDescription($description);
 
         //the cart 'continue shopping' comes back here
-        Session::SetIfActive("shopping.list", $this->currentURL()->toString());
+        ShoppingList::Remember($this->currentURL()->toString());
     }
 
     protected function processFilters() : void
