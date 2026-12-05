@@ -68,7 +68,7 @@ class StoreDeployment extends SiteDeployment
     public function parseArguments(array $args) : void
     {
         parent::parseArguments($args);
-        if (!$this->update && !$this->adopt && !$this->check && $this->dbName === "") throw new Exception("a store site needs its database: --db=<name>:<password>");
+        if ($this->creating() && $this->dbName === "") throw new Exception("a store site needs its database: --db=<name>:<password>");
     }
 
     protected function faces() : array
@@ -165,6 +165,56 @@ class StoreDeployment extends SiteDeployment
             : array("//every catalog part on (brands, sections, classes, variants)");
         $files["class/templates/init.php"] = array($parts, fn(string $line) => str_starts_with($line, "CatalogParts::Disable("));
         return $files;
+    }
+
+    /**
+     * The store seed: the categories (a name under its parent once)
+     */
+    protected function seedLayerContent(SiteManifest $manifest) : void
+    {
+        parent::seedLayerContent($manifest);
+        if ($manifest->face !== "store") return;
+
+        include_once("store/beans/ProductCategoriesBean.php");
+        $categories = new ProductCategoriesBean();
+        $added = $present = 0;
+        $ids = array();
+        foreach (SiteManifest::CategoryList($manifest->seed["categories"] ?? array()) as [$name, $parents]) {
+            $parentID = (count($parents) > 0) ? ($ids[implode("/", $parents)] ?? 0) : 0;
+            $catID = static::SeedFind($categories, array("parentID" => $parentID, "category_name" => $name));
+            if ($catID > 0) {
+                $present++;
+            }
+            else {
+                $catID = $categories->insert(array("category_name" => $name, "parentID" => $parentID));
+                $added++;
+            }
+            $ids[implode("/", array_merge($parents, array($name)))] = $catID;
+        }
+        $this->seedSay("categories", $added, $present);
+    }
+
+    /**
+     * 'category:<name>/<sub name>' - the address of the seeded category (the category list of the products)
+     * @throws Exception
+     */
+    protected function seedLink(string $link) : string
+    {
+        if (!str_starts_with($link, "category:")) return parent::seedLink($link);
+        include_once("store/beans/ProductCategoriesBean.php");
+        include_once("store/utils/url/CategoryURL.php");
+        $categories = new ProductCategoriesBean();
+        $parentID = 0;
+        $name = "";
+        foreach (explode("/", substr($link, 9)) as $name) {
+            $name = trim($name);
+            $parentID = static::SeedFind($categories, array("parentID" => $parentID, "category_name" => $name));
+            if ($parentID < 1) throw new Exception("seed menu link '$link': no category '$name'");
+        }
+        $url = new CategoryURL();
+        $url->setCategoryID($parentID);
+        $url->setCategoryName($name);
+        return $url->toString();
     }
 
     protected function routes() : array

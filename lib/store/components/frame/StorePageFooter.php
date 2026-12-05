@@ -45,8 +45,11 @@ class StorePageFooter extends StoreSection
         $cfg->setSection("store_config");
         $items = array();
         foreach (array("phone" => "phone_text", "email" => "email_text", "location" => "address_text", "working_hours" => "working_hours_text") as $key => $setting) {
-            $items[$key] = str_replace("\\r\\n", "<BR>", (string)$cfg->get($setting));
+            $value = trim(str_replace("\\r\\n", "<BR>", (string)$cfg->get($setting)));
+            //an empty contact shows nothing (not its icon alone)
+            if ($value !== "") $items[$key] = $value;
         }
+        if (count($items) === 0) return;
 
         $columnAddress = new Container(false);
         $columnAddress->setComponentClass("column address");
