@@ -234,22 +234,8 @@ class StorePage extends SparkPage
         $main_menu = $this->menu_bar->getMenu();
         $selectedPath = $main_menu->getSelectedPath();
 
-        //no title is set - try seo title of selected menu or names of selected items
-
-        $title = "";
-        $description = "";
-
-        //from top to bottom
-        foreach ($selectedPath as $idx=>$selectedItem) {
-            if ($selectedItem instanceof MenuItem) {
-                if (mb_strlen($selectedItem->getSeoTitle())>0) {
-                    $title = $selectedItem->getSeoTitle();
-                }
-                if (mb_strlen($selectedItem->getSeoDescription())>0) {
-                    $description = $selectedItem->getSeoDescription();
-                }
-            }
-        }
+        //no title is set by the content: the SEO group of the selected menu item, else the names of the selected path
+        [$title, $description] = $main_menu->seoTitleDescription();
 
         if (!$this->preferred_title) {
             if (mb_strlen($title) > 0) {

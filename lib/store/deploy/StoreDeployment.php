@@ -96,6 +96,16 @@ class StoreDeployment extends SiteDeployment
         return $this->features;
     }
 
+    protected function featureFolders() : array
+    {
+        return array_merge(parent::featureFolders(), array($this->sparkstorePath . "/lib/store/features"));
+    }
+
+    protected function enabledFeatures() : array
+    {
+        return $this->features;
+    }
+
     protected function defaultSettings() : array
     {
         $settings = parent::defaultSettings();
