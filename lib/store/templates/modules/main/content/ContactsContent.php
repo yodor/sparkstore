@@ -128,10 +128,10 @@ class ContactsContent extends TemplateContent
         $address->setTagName("div");
         $details->items()->append($address);
 
-        $email = trim(strip_tags((string)$row["email"]));
+        $email = Spark::PlainText((string)$row["email"]);
         $details->items()->append($this->link("item email", tr("Email") . ": ", "mailto:", $email));
 
-        $phone = trim(strip_tags((string)$row["phone"]));
+        $phone = Spark::PlainText((string)$row["phone"]);
         $details->items()->append($this->link("item phone", tr("Phone") . ": ", "tel:", $phone));
 
         return $details;

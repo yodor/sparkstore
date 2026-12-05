@@ -1,4 +1,5 @@
 <?php
+include_once("store/utils/url/ProductURL.php");
 include_once("utils/ImageSizes.php");
 include_once("templates/content/BeanList.php");
 
@@ -417,6 +418,14 @@ class ProductsList extends BeanList {
         $actGallery = TemplateBeanContent::CreateAction("Photo Gallery", tr("Photo Gallery"), "gallery/");
         $actGallery->getURL()->add(new DataParameter("prodID"));
         $act->append($actGallery);
+
+        //the product page as the visitors see it - also a product not on sale (the preview to an administrator)
+        $act->append(Action::RowSeparator());
+        $actPreview = new Action("Preview");
+        $actPreview->setURL(new ProductURL());
+        $actPreview->setContents(tr("Preview"));
+        $actPreview->setAttribute("target", "_blank");
+        $act->append($actPreview);
 
         if (CatalogParts::Enabled(CatalogParts::SECTIONS)) {
             $act->append(Action::RowSeparator());

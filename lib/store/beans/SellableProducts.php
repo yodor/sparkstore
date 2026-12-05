@@ -37,7 +37,7 @@ class SellableProducts extends DBViewBean
         //the view carries the version of its select as a column name: a changed select (the store, the site class, a
         //catalog part switched on or off) recreates it - read from the DESCRIBE the bean does anyway, no extra query
         $select = clone SellableProducts::$Products;
-        $version = SellableProducts::VERSION_PREFIX . substr(md5($select->getSQL()), 0, 12);
+        $version = SellableProducts::VERSION_PREFIX . Spark::Hash($select->getSQL());
         $select->alias("1", $version);
         $sql = $select->getSQL();
 

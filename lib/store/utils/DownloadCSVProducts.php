@@ -346,7 +346,7 @@ class FacebookCSVExporter extends CSVProductExporter
         $this->values["id"] = $item->getProductID();
         $this->values["content_id"] = $item->getProductID();
         $this->values["title"] = $item->getTitle();
-        $this->values["description"] = mb_substr(strip_tags($item->getDescription()), 0, 8000);
+        $this->values["description"] = mb_substr(Spark::PlainText($item->getDescription()), 0, 8000);
         $this->values["availability"] = "in stock";
         $this->values["condition"] = "new";
 
@@ -411,7 +411,7 @@ class GoogleCSVExporter extends CSVProductExporter
         $this->values["handleId"] = $item->getProductID();
         $this->values["fieldType"] = "Product";
         $this->values["name"] = $item->getTitle();
-        $this->values["description"] = mb_substr(strip_tags($item->getDescription()), 0, 8000);
+        $this->values["description"] = mb_substr(Spark::PlainText($item->getDescription()), 0, 8000);
 
         $image_link = "";
         if ($item->getMainPhoto() instanceof StorageItem) {
@@ -464,7 +464,7 @@ class GoogleMerchantCSVExporter extends CSVProductExporter
     {
         $this->values["id"] = $item->getProductID();
         $this->values["title"] = $item->getTitle();
-        $this->values["description"] = mb_substr(strip_tags($item->getDescription()), 0, 5000);
+        $this->values["description"] = mb_substr(Spark::PlainText($item->getDescription()), 0, 5000);
         $this->values["condition"] = "new";
 
         $productURL = new ProductURL();

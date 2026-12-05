@@ -1,6 +1,9 @@
 <?php
 include_once("objects/SparkObject.php");
 include_once("store/utils/SellableDataParser.php");
+include_once("store/beans/SellableProducts.php");
+include_once("store/utils/ProductsSQL.php");
+include_once("iterators/SelectQuery.php");
 
 class SellableItem extends SparkObject
 {
@@ -72,6 +75,36 @@ class SellableItem extends SparkObject
         $qry->exec();
         if (!$result = $qry->nextResult()) {
             throw new Exception("Product does not exist or is not accessible right now");
+        }
+        $qry->free();
+
+        $sellable = new SellableItem();
+        SellableItem::GetDefaultDataParser()->parse($sellable, $result);
+        return $sellable;
+    }
+
+    /**
+     * The product '$prodID' also when it is not on sale (not visible) - the preview to an administrator: the site's
+     * products select (ProductsSQL::withHidden), the same parser as Load()
+     * @param int $prodID
+     * @return SellableItem
+     * @throws Exception the product does not exist
+     */
+    public static function Preview(int $prodID): SellableItem
+    {
+        //the site's select is set when the bean is made
+        new SellableProducts();
+        $select = SellableProducts::ProductsSelect();
+        if (!($select instanceof ProductsSQL)) throw new Exception("The products select is not a ProductsSQL - no preview");
+
+        $select = $select->withHidden();
+        $select->where()->match("p.prodID", $prodID);
+        $select->limit(1);
+
+        $qry = new SelectQuery($select, "prodID");
+        $qry->exec();
+        if (!$result = $qry->nextResult()) {
+            throw new Exception("Product does not exist");
         }
         $qry->free();
 

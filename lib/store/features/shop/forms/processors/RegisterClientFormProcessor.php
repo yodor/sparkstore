@@ -53,7 +53,7 @@ class RegisterClientFormProcessor extends FormProcessor
             //plaintext
             $urow["password"] = $this->processPassword($form);
 
-            $confirm_code = Authenticator::RandomToken(32);
+            $confirm_code = Spark::RandomToken(32);
 
             //registration requires activation email
             $urow["confirmed"] = 0;

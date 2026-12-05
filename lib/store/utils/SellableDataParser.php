@@ -161,9 +161,7 @@ class SellableDataParser
         $description = $item->getDescription();
         $seoDescription = $item->getSeoDescription();
         if ($seoDescription) $description = $seoDescription;
-        //plain text: no tags, the entities as their characters, one space
-        $description = html_entity_decode(strip_tags((string)$description), ENT_QUOTES | ENT_HTML5, "UTF-8");
-        $product->set("description", trim((string)preg_replace("/\s+/u", " ", $description)));
+        $product->set("description", Spark::PlainText((string)$description));
 
         if (!is_null($productURL)) {
             $product->set("url", $productURL->fullURL());

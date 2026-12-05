@@ -32,7 +32,7 @@ class AccountActivate extends AccountContent
             $this->redirect("login", tr("The profile is activated"));
         }
         else if ($proc->getStatus() === IFormProcessor::STATUS_ERROR) {
-            Session::SetAlert(tr("The profile could not be activated") . "<div class='error'>" . htmlspecialchars($proc->getMessage()) . "</div>");
+            Session::SetAlert(tr("The profile could not be activated") . "<div class='error'>" . Spark::AttributeValue($proc->getMessage()) . "</div>");
         }
     }
 

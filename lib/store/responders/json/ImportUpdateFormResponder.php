@@ -40,8 +40,11 @@ class ImportUpdateFormResponder extends JSONFormResponder
         $enclosure = '"';
         $escape = "\\";
 
-        $stream = fopen("data:text/plain," . $file->data(),"r");
+        //the file as it is (a data: address would URL-decode it - '%20' in a description became a space)
+        $stream = fopen("php://memory", "r+");
         if (!$stream) throw new Exception("Unable to open uploaded file as stream");
+        fwrite($stream, $file->data());
+        rewind($stream);
 
         try {
 
@@ -91,7 +94,8 @@ class ImportUpdateFormResponder extends JSONFormResponder
 
                     $prodID = (int)$line[0];
                     $productName = Spark::SanitizeInput($line[1]);
-                    $productDescription = Spark::SanitizeInput($line[2]);
+                    //the description is HTML (the export gives it with its paragraphs) - cleaned as the editor's input
+                    $productDescription = Spark::SanitizeInput($line[2], true);
                     $seoDescription = Spark::SanitizeInput($line[3]);
                     $updateData = array("product_name" => $productName,
                         "product_description" => $productDescription,

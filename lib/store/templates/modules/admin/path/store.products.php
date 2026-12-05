@@ -6,6 +6,9 @@ include_once("store/beans/ProductsBean.php");
 include_once("store/forms/ProductInputForm.php");
 include_once("store/templates/modules/admin/content/ProductsList.php");
 include_once("components/SubmitShortcutScript.php");
+include_once("store/utils/url/ProductURL.php");
+include_once("components/Action.php");
+include_once("pages/SparkPage.php");
 
 if (URL::Current()->contains("editID")) {
     $config = BeanEditor::Configure(ProductsBean::class, ProductInputForm::class);
@@ -25,6 +28,20 @@ if (URL::Current()->contains("editID")) {
 
         //Ctrl+S / Cmd+S saves
         new SubmitShortcutScript($editor->getForm()->getName());
+
+        //an existing product: its page in a new tab - also when it is not on sale (the preview)
+        $editID = (int)($_GET["editID"] ?? -1);
+        if ($editID > 0) {
+            $preview = new Action("Preview");
+            $url = new ProductURL();
+            $url->setProductID($editID);
+            $url->setProductName((string)(new ProductsBean())->getValue($editID, "product_name"));
+            $preview->setURL($url);
+            $preview->setContents(tr("Preview"));
+            $preview->setAttribute("target", "_blank");
+            $preview->setTooltip(tr("Preview"));
+            SparkPage::Instance()->getActions()->append($preview);
+        }
     };
 }
 else {

@@ -238,6 +238,7 @@ return array(
     'There are no orders yet' => 'Все още няма поръчки',
     'There are no products yet' => 'Все още няма продукти',
     'This product is not available.' => 'Този продукт е недостъпен.',
+    'Preview: this product is not on sale' => 'Преглед: продуктът не е в продажба',
     'UniCredit Module settings' => 'Настройки на модула UniCredit',
     'Unit' => 'Единица',
     'Unit price' => 'Ед.цена',

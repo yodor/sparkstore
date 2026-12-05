@@ -47,4 +47,23 @@
     align-self: center;
 }
 
+
+/* the preview of a product not on sale - only an administrator sees it */
+.PreviewBar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5em 1em;
+    margin: 0 0 1em 0;
+    padding: 0.6em 1em;
+    border: 2px dashed var(--theme-accent);
+    background: var(--theme-surface);
+    color: var(--theme-text);
+    font-weight: bold;
+}
+
+.PreviewBar A {
+    color: var(--theme-link);
+}
+
 }

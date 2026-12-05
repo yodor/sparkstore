@@ -8,6 +8,10 @@ include_once("store/components/renderers/items/ProductDetailsItem.php");
 include_once("store/components/TapeSameCategory.php");
 include_once("store/objects/data/GTMViewItemEvent.php");
 include_once("components/TextComponent.php");
+include_once("components/Action.php");
+include_once("utils/url/URLParameter.php");
+include_once("components/Container.php");
+include_once("auth/AdminAuthenticator.php");
 
 /**
  * A product (products module path 'details' - /products/<prodID>/<slug>/): the breadcrumb, the details item, the
@@ -28,6 +32,11 @@ class ProductDetailsContent extends ProductContent
 
     protected ?ProductDetailsItem $item = null;
 
+    /**
+     * The product is not on sale and an administrator looks at it (Preview)
+     */
+    protected bool $preview = false;
+
     public function initialize() : void
     {
         $page = SparkPage::Instance();
@@ -45,8 +54,12 @@ class ProductDetailsContent extends ProductContent
         }
         catch (Exception $e) {
             Debug::ErrorLog("Product not available: " . $e->getMessage());
-            $this->notFound($page);
-            return;
+            $this->sellable = $this->previewItem((int)($_GET["prodID"] ?? -1));
+            if (is_null($this->sellable)) {
+                $this->notFound($page);
+                return;
+            }
+            $this->preview = true;
         }
 
         $this->loadCategoryPath($this->sellable->getCategoryID());
@@ -60,9 +73,11 @@ class ProductDetailsContent extends ProductContent
         $page->head()->addCanonicalParameter("product_name");
 
         $prodID = $this->sellable->getProductID();
-        register_shutdown_function(function() use ($prodID) {
-            ProductDetailsContent::UpdateViewCounter($prodID);
-        });
+        if (!$this->preview) {
+            register_shutdown_function(function() use ($prodID) {
+                ProductDetailsContent::UpdateViewCounter($prodID);
+            });
+        }
 
         $page->head()->addCSS(Spark::Get(StoreConfig::STORE_LOCAL) . "/css/product_details.css");
         $page->head()->addCSS(Spark::Get(StoreConfig::STORE_LOCAL) . "/css/ProductListItem.css");
@@ -73,12 +88,17 @@ class ProductDetailsContent extends ProductContent
             $page->getMainSection()->content()->setRole("main");
         }
 
-        $conversion = Marketing::Conversion(GTMConvParam::VIEW_PDP);
-        if ($conversion) $page->head()->addScript($conversion);
+        if ($this->preview) {
+            $this->initPreview($page);
+        }
+        else {
+            $conversion = Marketing::Conversion(GTMConvParam::VIEW_PDP);
+            if ($conversion) $page->head()->addScript($conversion);
 
-        $viewItemEvent = new GTMViewItemEvent();
-        $viewItemEvent->setSellable($this->sellable);
-        $page->head()->addScript($viewItemEvent);
+            $viewItemEvent = new GTMViewItemEvent();
+            $viewItemEvent->setSellable($this->sellable);
+            $page->head()->addScript($viewItemEvent);
+        }
 
         $this->cmp->items()->append($this->breadcrumb);
         $this->cmp->items()->append($this->item);
@@ -91,6 +111,63 @@ class ProductDetailsContent extends ProductContent
         //the SEO title of the product, else the title rule (productTitle)
         $this->config->title = ($this->sellable->getSeoTitle() !== "") ? $this->sellable->getSeoTitle() : $this->productTitle();
         $page->setMetaDescription($this->productDescription());
+    }
+
+    /**
+     * The product not on sale, when an administrator is logged in - null for anyone else or an unknown product
+     * @param int $prodID
+     * @return SellableItem|null
+     */
+    protected function previewItem(int $prodID) : ?SellableItem
+    {
+        if ($prodID < 1 || !ProductDetailsContent::CanPreview()) return null;
+        try {
+            return SellableItem::Preview($prodID);
+        }
+        catch (Exception $e) {
+            Debug::ErrorLog("No preview: " . $e->getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * An administrator is logged in (the session of the site is shared with the admin) - only read: a visitor
+     * without a session cookie does not get one (Session reads do not start a session)
+     */
+    public static function CanPreview() : bool
+    {
+        return (new AdminAuthenticator())->authorize() instanceof AuthContext;
+    }
+
+    /**
+     * The preview of a product not on sale: not indexed, not counted, no buy buttons, a bar with the way back
+     * to the editor
+     * @param SparkPage $page
+     * @return void
+     */
+    protected function initPreview(SparkPage $page) : void
+    {
+        $page->head()->addMeta("robots", "noindex, nofollow");
+        header("Cache-Control: private, no-store");
+        $page->body()->addClassName("ProductPreview");
+
+        $this->item->sidePane()->disableCartButtons();
+        $this->item->sidePane()->disablePaymentButtons();
+
+        $bar = new Container(false);
+        $bar->setComponentClass("PreviewBar");
+        $bar->setAttribute("role", "status");
+        $text = new TextComponent();
+        $text->setText(tr("Preview: this product is not on sale"));
+        $bar->items()->append($text);
+        $editor = Module::URL("admin", "store/products");
+        if ($editor instanceof URL) {
+            $editor->add(new URLParameter("editID", (string)$this->sellable->getProductID()));
+            $edit = new Action("Edit", $editor->toString());
+            $edit->setContents(tr("Edit"));
+            $bar->items()->append($edit);
+        }
+        $this->cmp->items()->append($bar);
     }
 
     /**

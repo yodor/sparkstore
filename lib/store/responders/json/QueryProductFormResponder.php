@@ -23,7 +23,7 @@ class QueryProductFormResponder extends StoreContactFormResponder
 
         $details = array(tr("Code") => (string)$sellable->getProductID());
         $price = $sellable->getPriceInfo()->getSellPrice();
-        if ($price > 0) $details[tr("Price")] = html_entity_decode(strip_tags(formatPrice($price)), ENT_QUOTES | ENT_HTML5, "UTF-8");
+        if ($price > 0) $details[tr("Price")] = Spark::PlainText(formatPrice($price));
         $this->setAbout($sellable->getTitle(), $productURL, $details);
 
         $this->mailSubject = tr("Product query at: ") . Spark::Get(Config::SITE_DOMAIN);

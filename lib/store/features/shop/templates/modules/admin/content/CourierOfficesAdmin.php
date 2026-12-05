@@ -71,7 +71,7 @@ class CourierOfficesAdmin extends TemplateContent
             $text = ($status["count"] > 0)
                 ? tr("Offices") . ": " . $status["count"] . ", " . tr("updated") . ": " . $status["updated"]
                 : tr("No list loaded");
-            $info = new TextComponent(htmlspecialchars($text));
+            $info = new TextComponent(Spark::AttributeValue($text));
             $info->setTagName("p");
             $form->items()->append($info);
 

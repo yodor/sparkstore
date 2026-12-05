@@ -7,7 +7,6 @@ include_once("store/utils/cart/Cart.php");
 include_once("store/forms/ClientAddressInputForm.php");
 include_once("store/utils/url/ProductURL.php");
 include_once("input/renderers/CheckField.php");
-include_once("components/renderers/cells/DateCell.php");
 
 /**
  * The values of an order for its mails (store/features/shop/mails/order_summary.php and the order mails): the order, the client,
@@ -48,7 +47,7 @@ class OrderMailData
 
         return array(
             "orderID" => $orderID,
-            "date" => OrderMailData::DateText((string)$order["order_date"]),
+            "date" => Spark::DateFormat((string)$order["order_date"]),
             "status" => (string)$order["status"],
             "client" => is_array($client) ? $client : array("fullname" => "", "email" => "", "phone" => ""),
             "courier" => $courier->getTitle(),
@@ -64,16 +63,6 @@ class OrderMailData
             "account_url" => (string)$accountURL->fullURL(),
             "admin_url" => (string)$adminURL->fullURL(),
         );
-    }
-
-    /**
-     * '2026-11-25 10:15:00' as '25 ноември 2026, 10:15' - the month in the language of the site
-     */
-    public static function DateText(string $date) : string
-    {
-        $time = strtotime($date);
-        if ($time === false) return $date;
-        return date("j ", $time) . DateCell::MonthName($time) . date(" Y, H:i", $time);
     }
 
     /**

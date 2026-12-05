@@ -50,7 +50,24 @@ class ProductsSQL extends SQLSelect
             ->leftJoin("product_classes pcls")->on("pcls.pclsID = p.pclsID")
             ->leftJoin("product_categories pc")->on("pc.catID = p.catID");
 
-        $this->where()->expression("p.visible = 1");
+        $this->where()->expression(ProductsSQL::VISIBLE);
+    }
+
+    /**
+     * The condition of the products on sale (the view sellable_products)
+     */
+    const string VISIBLE = "p.visible = 1";
+
+    /**
+     * A copy of this select with the products not on sale too - the preview of a product to an administrator
+     * (SellableItem::Preview): the same columns as the view, so the same parser builds the item
+     * @return static
+     */
+    public function withHidden() : static
+    {
+        $copy = clone $this;
+        $copy->where()->removeExpression(ProductsSQL::VISIBLE);
+        return $copy;
     }
 
     /**
