@@ -20,6 +20,9 @@ Spark::Set(StoreConfig::DEFAULT_CURRENCY_SYMBOL, "&euro;");
 include_once("features/Features.php");
 //every store site: the admin, the pages (the terms) and the products (the catalog) - config/routes.php adds news, faq
 Features::LayerRoutes("admin", "pages", "products");
+
+//the places of the store a dynamic page can take (Content > Pages)
+include_once("store/utils/StorePageRoles.php");
 Features::Register(__DIR__ . "/store/features/shop");
 Features::Register(__DIR__ . "/store/features/fast_order");
 

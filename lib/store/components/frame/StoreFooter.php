@@ -3,6 +3,7 @@ include_once("store/components/frame/StoreSection.php");
 include_once("components/Button.php");
 include_once("beans/ConfigBean.php");
 include_once("utils/url/DynamicPageURL.php");
+include_once("utils/DynamicPageRoles.php");
 
 /**
  * The footer of the store frame (fixed): the social links of the store config, the terms pages, the contacts,
@@ -29,7 +30,7 @@ class StoreFooter extends StoreSection
             "facebook" => "",
             "instagram" => "",
             "youtube" => "",
-            "terms" => DynamicPageURL::Group("terms")->toString(),
+            "terms" => DynamicPageURL::Role(DynamicPageRoles::TERMS)->toString(),
             "contacts" => Spark::Get(Config::LOCAL) . "/contacts",
             "phone" => "",
             //the cookie choice again (SparkCookies)

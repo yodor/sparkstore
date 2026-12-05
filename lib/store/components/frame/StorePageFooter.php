@@ -11,6 +11,11 @@ include_once("utils/url/DynamicPageURL.php");
  */
 class StorePageFooter extends StoreSection
 {
+    /**
+     * The place of the pages listed in the page footer (DynamicPageRoles - registered by sparkstore.php)
+     */
+    const string PAGE_ROLE = "footer_page";
+
     public function __construct()
     {
         parent::__construct();
@@ -29,10 +34,9 @@ class StorePageFooter extends StoreSection
         $columnLinks->setComponentClass("column page_links");
         $columns->items()->append($columnLinks);
 
+        //the pages with the place 'footer_page' (Content > Pages), in their admin order
         $dp = new DynamicPagesBean();
-        $query = $dp->query("item_title", "keywords", $dp->key());
-        $query->stmt->where()->expression("keywords LIKE '%footer_page%'"); //no binding
-        $query->stmt->where()->match("visible", 1);
+        $query = $dp->roleQuery(array(StorePageFooter::PAGE_ROLE), true, "item_title");
         $query->exec();
         while ($result = $query->nextResult()) {
             $linkButton = Button::Action($result->get("item_title"), DynamicPageURL::Page((int)$result->get("dpID"), (string)$result->get("item_title"))->toString());

@@ -261,4 +261,6 @@ return array(
     'Your phone' => 'Вашият телефон',
     'Your request was accepted' => 'Заявката Ви беше приета',
     'Youtube URL' => 'YouTube адрес',
+    'Page footer' => 'Долна част на страницата',
+    'Listed in the page footer of the store' => 'Показва се в долната част на страниците на магазина',
 );

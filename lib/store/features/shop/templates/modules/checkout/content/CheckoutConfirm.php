@@ -11,6 +11,7 @@ include_once("forms/processors/FormProcessor.php");
 include_once("forms/renderers/FormRenderer.php");
 include_once("input/DataInputFactory.php");
 include_once("utils/url/DynamicPageURL.php");
+include_once("utils/DynamicPageRoles.php");
 
 /**
  * Invoice wanted - the checkbox submits its form
@@ -127,7 +128,7 @@ class CheckoutConfirm extends CheckoutContent
         $section->button()->setRenderEnabled(false);
         $page->base()->items()->append($section);
 
-        $termsURL = DynamicPageURL::Group("terms");
+        $termsURL = DynamicPageURL::Role(DynamicPageRoles::TERMS);
         $note = new Component(false);
         $note->setComponentClass("acceptNote");
         $note->setContents("<i>" . Spark::AttributeValue(tr("By pressing 'Confirm order' you agree with our")) . "&nbsp;" .

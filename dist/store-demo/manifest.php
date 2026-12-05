@@ -19,9 +19,9 @@ return array(
     ),
     "seed"     => array(
         "pages" => array(
-            array("title" => "За нас", "file" => "seed/about.html", "keywords" => "about"),
-            array("title" => "Общи условия", "file" => "seed/terms.html", "keywords" => "terms;footer_page"),
-            array("title" => "Доставка и плащане", "file" => "seed/delivery.html", "keywords" => "footer_page"),
+            array("title" => "За нас", "file" => "seed/about.html", "group" => "За нас"),
+            array("title" => "Общи условия", "file" => "seed/terms.html", "roles" => array("terms", "footer_page"), "group" => "Помощ"),
+            array("title" => "Доставка и плащане", "file" => "seed/delivery.html", "roles" => array("footer_page"), "group" => "Помощ"),
         ),
         "categories" => array(
             "Книги" => array("Романи", "Поезия", "Детски книги"),

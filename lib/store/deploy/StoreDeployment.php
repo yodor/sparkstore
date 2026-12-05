@@ -170,6 +170,13 @@ class StoreDeployment extends SiteDeployment
     /**
      * The store seed: the categories (a name under its parent once)
      */
+    protected function seedContent(SiteManifest $manifest, string $baseDir) : void
+    {
+        //the places of the store pages (footer_page) - the seed pages take them
+        include_once("store/utils/StorePageRoles.php");
+        parent::seedContent($manifest, $baseDir);
+    }
+
     protected function seedLayerContent(SiteManifest $manifest) : void
     {
         parent::seedLayerContent($manifest);

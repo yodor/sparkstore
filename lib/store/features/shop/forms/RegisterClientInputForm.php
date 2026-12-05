@@ -3,6 +3,7 @@ include_once("forms/InputForm.php");
 include_once("input/DataInputFactory.php");
 include_once("input/validators/AnyValueValidator.php");
 include_once("utils/url/DynamicPageURL.php");
+include_once("utils/DynamicPageRoles.php");
 
 class RegisterClientInputForm extends InputForm
 {
@@ -67,7 +68,7 @@ class RegisterClientInputForm extends InputForm
         $field = DataInputFactory::Create(InputType::HIDDEN, "token", "token", 0);
         $this->addInput($field);
 
-        $termsURL = DynamicPageURL::Group("terms");
+        $termsURL = DynamicPageURL::Role(DynamicPageRoles::TERMS);
         $field = DataInputFactory::Create(InputType::CHECKBOX, "accept_terms", tr("I accept the <a href='%s'>Terms and Conditions</a>", $termsURL->fullURL()), 1);
         $this->addInput($field);
 

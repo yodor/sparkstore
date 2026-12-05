@@ -229,20 +229,22 @@ class StorePage extends SparkPage
      * Use menu
      * @return void
      */
+    /**
+     * The names of the selected menu path ('Books :: Novels') - after the content's own title
+     */
+    protected function pathTitle() : string
+    {
+        return Spark::SiteTitle($this->menu_bar->getMenu()->getSelectedPath());
+    }
+
     protected function applyTitleDescription(): void
     {
-        $main_menu = $this->menu_bar->getMenu();
-        $selectedPath = $main_menu->getSelectedPath();
+        //no title from the content's code: the SEO group of the selected menu item - then the content's own, the names
+        //of the selected path (pathTitle()), the site title (SparkPage)
+        [$title, $description] = $this->menu_bar->getMenu()->seoTitleDescription();
 
-        //no title is set by the content: the SEO group of the selected menu item, else the names of the selected path
-        [$title, $description] = $main_menu->seoTitleDescription();
-
-        if (!$this->preferred_title) {
-            if (mb_strlen($title) > 0) {
-                $this->preferred_title = $title;
-            } else {
-                $this->preferred_title = Spark::SiteTitle($selectedPath);
-            }
+        if (!$this->preferred_title && mb_strlen($title) > 0) {
+            $this->preferred_title = $title;
         }
 
         if (!$this->description) {
@@ -382,8 +384,7 @@ class StorePage extends SparkPage
     {
         $this->pageContent = $content;
 
-        $config = $content->config();
-        if ($config->title) $this->setTitle($config->title);
+        $this->applyContentTitle($content);
 
         $component = $content->component();
         if ($component instanceof Container) {
