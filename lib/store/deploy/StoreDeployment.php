@@ -67,7 +67,27 @@ class StoreDeployment extends SiteDeployment
     public function parseArguments(array $args) : void
     {
         parent::parseArguments($args);
-        if (!$this->update && $this->dbName === "") throw new Exception("a store site needs its database: --db=<name>:<password>");
+        if (!$this->update && !$this->adopt && $this->dbName === "") throw new Exception("a store site needs its database: --db=<name>:<password>");
+    }
+
+    protected function faces() : array
+    {
+        return array_merge(parent::faces(), array("store"));
+    }
+
+    /**
+     * The store part of the manifest: the settings of config/store.php, the catalog parts the site init disables
+     */
+    protected function readManifest(string $root, SiteManifest $manifest, array &$notes) : void
+    {
+        parent::readManifest($root, $manifest, $notes);
+        if ($manifest->face !== "store") return;
+        $this->takeSettings($manifest, SiteManifest::ReadSettings("$root/config/store.php", $notes), $notes);
+        $disabled = array();
+        foreach (SiteManifest::ReadCallArguments("$root/class/templates/init.php", "CatalogParts::Disable") as $part) {
+            $disabled[] = strtolower(preg_replace("/^CatalogParts::/", "", $part));
+        }
+        if (count($disabled) > 0) $manifest->catalog["disabled"] = $disabled;
     }
 
     protected function routes() : array
