@@ -59,6 +59,7 @@ class StoreDeployment extends SiteDeployment
                 if (!in_array($feature, array("shop", "fast_order"), true)) throw new Exception("--features: shop, fast_order - '$feature'");
             }
             $this->features = $features;
+            $this->described[] = $name;
             return;
         }
         parent::argument($name, $value);
@@ -67,7 +68,7 @@ class StoreDeployment extends SiteDeployment
     public function parseArguments(array $args) : void
     {
         parent::parseArguments($args);
-        if (!$this->update && !$this->adopt && $this->dbName === "") throw new Exception("a store site needs its database: --db=<name>:<password>");
+        if (!$this->update && !$this->adopt && !$this->check && $this->dbName === "") throw new Exception("a store site needs its database: --db=<name>:<password>");
     }
 
     protected function faces() : array
@@ -88,6 +89,72 @@ class StoreDeployment extends SiteDeployment
             $disabled[] = strtolower(preg_replace("/^CatalogParts::/", "", $part));
         }
         if (count($disabled) > 0) $manifest->catalog["disabled"] = $disabled;
+    }
+
+    protected function siteFeatures() : array
+    {
+        return $this->features;
+    }
+
+    protected function defaultSettings() : array
+    {
+        $settings = parent::defaultSettings();
+        //the shop e-mail: orders, enquiries (the admin value in Content > Config wins when set)
+        if ($this->adminEmail !== "") $settings["StoreConfig::ORDER_EMAIL"] = $this->adminEmail;
+        $settings["StoreConfig::DEFAULT_CURRENCY"] = "EUR";
+        $settings["StoreConfig::DEFAULT_CURRENCY_SYMBOL"] = "&euro;";
+        return $settings;
+    }
+
+    protected function loadSettingClasses() : void
+    {
+        parent::loadSettingClasses();
+        include_once("storeconfig.php");
+    }
+
+    /**
+     * The catalog parts of the manifest - the store face
+     */
+    const array CATALOG_PARTS = array("brands", "sections", "classes", "variants");
+
+    protected function checkManifest(SiteManifest $manifest, bool $create) : void
+    {
+        parent::checkManifest($manifest, $create);
+        $unknown = array_diff(array_keys($manifest->catalog), array("disabled"));
+        if (count($unknown) > 0) throw new Exception("manifest 'catalog': only 'disabled' - " . implode(", ", $unknown));
+        $parts = array_diff($manifest->catalog["disabled"] ?? array(), StoreDeployment::CATALOG_PARTS);
+        if (count($parts) > 0) throw new Exception("manifest 'catalog' 'disabled': " . implode(", ", StoreDeployment::CATALOG_PARTS) . " - not " . implode(", ", $parts));
+        foreach ($manifest->features as $feature) {
+            if (!in_array($feature, array("shop", "fast_order"), true)) throw new Exception("manifest 'features': shop, fast_order - not '$feature'");
+        }
+    }
+
+    protected function applyManifest(SiteManifest $manifest) : void
+    {
+        parent::applyManifest($manifest);
+        $this->features = $manifest->features;
+    }
+
+    protected function manifestFiles(SiteManifest $manifest) : array
+    {
+        $files = parent::manifestFiles($manifest);
+        if ($manifest->face !== "store") return $files;
+
+        $files["config/store.php"] = array(SiteManifest::SettingLines("StoreConfig", $manifest->settingsOf("StoreConfig")),
+                                           fn(string $line) => SiteManifest::IsSettingLine($line, "StoreConfig"));
+
+        $features = (count($manifest->features) > 0)
+            ? array("Features::Enable(\"" . implode("\", \"", $manifest->features) . "\");")
+            : array("//no features: a catalog");
+        $files["config/include.php"] = array($features, fn(string $line) => str_starts_with($line, "Features::Enable("));
+
+        $disabled = $manifest->catalog["disabled"] ?? array();
+        $parts = (count($disabled) > 0)
+            ? array("include_once(\"store/utils/CatalogParts.php\");",
+                    "CatalogParts::Disable(" . implode(", ", array_map(fn($part) => "CatalogParts::" . strtoupper($part), $disabled)) . ");")
+            : array("//every catalog part on (brands, sections, classes, variants)");
+        $files["class/templates/init.php"] = array($parts, fn(string $line) => str_starts_with($line, "CatalogParts::Disable("));
+        return $files;
     }
 
     protected function routes() : array
@@ -126,8 +193,7 @@ class StoreDeployment extends SiteDeployment
             : var_export($this->sparkstorePath . "/lib", true);
         return "<?php\n//sparkstore/lib on the include path and in the loader locations (prefix 'store')\n"
             . "Spark::IncludePath($path, \"store\");\n\n//boot sparkstore\ninclude_once(\"sparkstore.php\");\n"
-            . "\n//the store features of the site (none: a catalog)\n"
-            . ((count($this->features) > 0) ? "Features::Enable(\"" . implode("\", \"", $this->features) . "\");\n" : "//Features::Enable(\"shop\", \"fast_order\");\n");
+            . "\n//the store features of the site (shop, fast_order; none: a catalog) - the manifest block\n";
     }
 
     /**
@@ -135,18 +201,9 @@ class StoreDeployment extends SiteDeployment
      */
     protected function storeFile() : string
     {
-        $lines = array("<?php", "//the store settings of the site - written by sparkstore/tools/deploy.php, change them here",
-                       "include_once(\"storeconfig.php\");", "");
-        if ($this->adminEmail !== "") {
-            $lines[] = "//the shop e-mail: orders, enquiries (the admin value in Content > Config wins when set)";
-            $lines[] = "Spark::Set(StoreConfig::ORDER_EMAIL, " . var_export($this->adminEmail, true) . ");";
-        }
-        else {
-            $lines[] = "//Spark::Set(StoreConfig::ORDER_EMAIL, \"orders@example.com\");";
-        }
-        $lines[] = "Spark::Set(StoreConfig::DEFAULT_CURRENCY, \"EUR\");";
-        $lines[] = "Spark::Set(StoreConfig::DEFAULT_CURRENCY_SYMBOL, \"&euro;\");";
-        return implode("\n", $lines) . "\n";
+        //the settings: the manifest block (StoreConfig::ORDER_EMAIL - the shop e-mail: orders, enquiries)
+        return implode("\n", array("<?php", "//the store settings of the site - the block from config/manifest.php",
+                                   "include_once(\"storeconfig.php\");", "")) . "\n";
     }
 
     /**
