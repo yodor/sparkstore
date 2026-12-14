@@ -5,7 +5,6 @@ include_once("templates/content/BeanEditor.php");
 include_once("store/beans/ProductsBean.php");
 include_once("store/forms/ProductInputForm.php");
 include_once("store/templates/modules/admin/content/ProductsList.php");
-include_once("components/SubmitShortcutScript.php");
 include_once("store/utils/url/ProductURL.php");
 include_once("components/Action.php");
 include_once("pages/SparkPage.php");
@@ -25,9 +24,6 @@ if (URL::Current()->contains("editID")) {
 
         //stock amount changes: in-stock subscribers, back in stock list
         CheckStockState::Observe($editor);
-
-        //Ctrl+S / Cmd+S saves
-        new SubmitShortcutScript($editor->getForm()->getName());
 
         //an existing product: its page in a new tab - also when it is not on sale (the preview)
         $editID = (int)($_GET["editID"] ?? -1);
