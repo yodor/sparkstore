@@ -89,7 +89,7 @@ class OptionsList extends BeanList
                 $this->config->title = tr("Options List") . " - " . tr("Product") . ": " . $product_data["product_name"];
             }
             catch (Exception $e) {
-                Session::SetAlert("Requested product is not accessible");
+                Session::SetAlert(tr("Requested product is not accessible"));
             }
 
             $this->query->stmt->where()->match("pclsID", null);
@@ -118,7 +118,7 @@ class OptionsList extends BeanList
                     $this->config->title = tr("Options List") . " - " . tr("Class") . ": " . $class_data["class_name"];
                 }
                 catch (Exception $e) {
-                    Session::SetAlert("Requested product class is not accessible");
+                    Session::SetAlert(tr("Requested product class is not accessible"));
                 }
                 $this->query->stmt->where()->match("prodID", null);
 

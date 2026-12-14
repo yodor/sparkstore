@@ -58,7 +58,7 @@ class OrderStatusRequestResponder extends RequestResponder
             $update_row["status"] = $this->status;
             $update_row["completion_date"] = new DBExpression("now()");
 
-            if (!$bean->update($this->orderID, $update_row, $db)) throw new Exception("Unable to update this order: " . $db->getError());
+            if (!$bean->update($this->orderID, $update_row, $db)) throw new Exception(tr("Unable to update this order") . ": " . $db->getError());
 
             $db->commit();
         }

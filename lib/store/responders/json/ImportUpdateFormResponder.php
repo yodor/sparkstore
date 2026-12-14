@@ -33,7 +33,7 @@ class ImportUpdateFormResponder extends JSONFormResponder
 
         $file = $uploadFiles[0];
         if (!($file instanceof FileStorageObject)) {
-            throw new Exception("Incorrect upload file");
+            throw new Exception(tr("Incorrect upload file"));
         }
 
         $separator = ",";
@@ -42,7 +42,7 @@ class ImportUpdateFormResponder extends JSONFormResponder
 
         //the file as it is (a data: address would URL-decode it - '%20' in a description became a space)
         $stream = fopen("php://memory", "r+");
-        if (!$stream) throw new Exception("Unable to open uploaded file as stream");
+        if (!$stream) throw new Exception(tr("The uploaded file can not be opened"));
         fwrite($stream, $file->data());
         rewind($stream);
 
@@ -61,19 +61,19 @@ class ImportUpdateFormResponder extends JSONFormResponder
             $line = fgetcsv($stream, 0, $separator, $enclosure, $escape);
 
             if (!is_array($line)) {
-                throw new Exception("Incorrect CSV format of file");
+                throw new Exception(tr("Incorrect CSV format of the file"));
             }
 
             $keyNames = array(0 => "prodID", 1 => "product_name", 2 => "product_description", 3 => "seo_description");
 
             $keyCount = count($keyNames);
             if (count($line) != $keyCount) {
-                throw new Exception("Incorrect number of key columns");
+                throw new Exception(tr("Incorrect number of key columns"));
             }
 
             for ($i = 0; $i < $keyCount; $i++) {
                 if (strcmp($line[$i], $keyNames[$i]) !== 0) {
-                    throw new Exception("Incorrect column keys name: " . $line[$i]);
+                    throw new Exception(tr("Unknown column name: %s", (string)$line[$i]));
                 }
             }
 
@@ -90,7 +90,7 @@ class ImportUpdateFormResponder extends JSONFormResponder
 
                 while (($line = fgetcsv($stream, 0, $separator, $enclosure, $escape)) !== FALSE) {
 
-                    if (count($line) != $keyCount) throw new Exception("Incorrect number of columns. Expected $keyCount columns");
+                    if (count($line) != $keyCount) throw new Exception(tr("Incorrect number of columns - %s expected", (int)$keyCount));
 
                     $prodID = (int)$line[0];
                     $productName = Spark::SanitizeInput($line[1]);
@@ -109,7 +109,7 @@ class ImportUpdateFormResponder extends JSONFormResponder
                 }
 
                 $db->commit();
-                $resp->message = "Updated " . $productsUpdated . " products.";
+                $resp->message = tr("Products updated: %s", (int)$productsUpdated);
 
                 fclose($stream);
 

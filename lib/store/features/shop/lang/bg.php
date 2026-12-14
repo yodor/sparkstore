@@ -150,4 +150,8 @@ return array(
     'Your order No %s at %s' => 'Вашата поръчка № %s на %s',
     'Your registration at %s is complete.' => 'Регистрацията Ви на %s е завършена успешно.',
     'Your shopping cart is empty.' => 'Нямате продукти в кошницата',
+
+    //the cart, the order status
+    'Incorrect variant data' => 'Невалидни данни за варианта на продукта',
+    'Unable to update this order' => 'Поръчката не може да бъде обновена',
 );

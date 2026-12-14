@@ -74,7 +74,7 @@ class SellableItem extends SparkObject
 
         $qry->exec();
         if (!$result = $qry->nextResult()) {
-            throw new Exception("Product does not exist or is not accessible right now");
+            throw new Exception(tr("Product does not exist or is not accessible right now"));
         }
         $qry->free();
 

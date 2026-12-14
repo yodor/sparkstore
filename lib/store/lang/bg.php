@@ -263,4 +263,18 @@ return array(
     'Youtube URL' => 'YouTube адрес',
     'Page footer' => 'Долна част на страницата',
     'Listed in the page footer of the store' => 'Показва се в долната част на страниците на магазина',
+
+    //the product messages, the CSV import
+    'Requested product is not accessible' => 'Заявеният продукт не е достъпен',
+    'Requested product class is not accessible' => 'Заявеният клас продукти не е достъпен',
+    'Incorrect upload file' => 'Невалиден качен файл',
+    'The uploaded file can not be opened' => 'Каченият файл не може да бъде отворен',
+    'Incorrect CSV format of the file' => 'Невалиден CSV формат на файла',
+    'Incorrect number of key columns' => 'Невалиден брой ключови колони',
+    'Unknown column name: %s' => 'Непозната колона: %s',
+    'Incorrect number of columns - %s expected' => 'Невалиден брой колони - очакват се %s',
+    'Products updated: %s' => 'Обновени продукти: %s',
+    'Product does not exist or is not accessible right now' => 'Продуктът не съществува или в момента не е достъпен',
+    'Not enough stock amount' => 'Няма достатъчна наличност',
+    'The promo price must be lower than the sell price' => 'Промоционалната цена трябва да е по-ниска от продажната',
 );

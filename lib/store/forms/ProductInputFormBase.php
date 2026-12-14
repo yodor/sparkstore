@@ -160,7 +160,7 @@ class ProductInputFormBase extends InputForm
         $price = floatval($price);
         $promo_price = floatVal($promo_price);
         if ($promo_price>=$price && $promo_price>0) {
-            throw new Exception("'Promo price' must be smaller than 'Sell price'");
+            throw new Exception(tr("The promo price must be lower than the sell price"));
         }
     }
 

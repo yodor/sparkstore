@@ -111,17 +111,17 @@ class CheckoutCart extends CheckoutContent
     {
         try {
             $prodID = (int)($_POST["prodID"] ?? -1);
-            if ($prodID < 1) throw new Exception("Product does not exist or is not accessible right now");
+            if ($prodID < 1) throw new Exception(tr("Product does not exist or is not accessible right now"));
 
             $sellable = SellableItem::Load($prodID);
-            if ($sellable->getStockAmount() < 1) throw new Exception("SellableProducts returned stock amount low");
+            if ($sellable->getStockAmount() < 1) throw new Exception(tr("Not enough stock amount"));
 
             $encoded = (string)($_POST["variant"] ?? "");
             if ($encoded !== "") {
                 $variant = json_decode((string)Spark::Base64URLDecode($encoded), true);
-                if (!is_array($variant)) throw new Exception("Incorrect variant data");
+                if (!is_array($variant)) throw new Exception(tr("Incorrect variant data"));
                 foreach ($variant as $name => $value) {
-                    if (!is_string($name) || !is_scalar($value)) throw new Exception("Incorrect variant data");
+                    if (!is_string($name) || !is_scalar($value)) throw new Exception(tr("Incorrect variant data"));
                     if (!$sellable->haveVariant($name)) throw new Exception("Unknown option '$name'");
                     $itemVariant = $sellable->getVariant($name);
                     if (!$itemVariant->haveParameter((string)$value)) throw new Exception("Unknown value of '$name'");

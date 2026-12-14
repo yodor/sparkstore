@@ -19,7 +19,7 @@ abstract class CreditPaymentButton
     public function checkStockPrice()
     {
         if ($this->sellable->getStockAmount()<1) {
-            throw new Exception("Not enough stock amount");
+            throw new Exception(tr("Not enough stock amount"));
         }
 
     }
