@@ -31,7 +31,7 @@ class AccountRegister extends AccountContent
         $this->addColumn(AccountContent::Column(tr("New registration"), $component, "register"));
 
         $script = new InlineScript(true);
-        $name = json_encode($this->form->getName());
+        $name = Spark::ScriptValue($this->form->getName());
         $script->setCode("const register_form = new RegisterForm(); register_form.setName($name); register_form.initialize();");
         $component->items()->append($script);
     }

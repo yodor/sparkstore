@@ -32,7 +32,7 @@ class AccountProfile extends AccountContent
 
         //challenge of a new password, the repeat check; the password is optional here
         $script = new InlineScript(true);
-        $name = json_encode($this->form->getName());
+        $name = Spark::ScriptValue($this->form->getName());
         $script->setCode("const profile_form = new RegisterForm(); profile_form.passwordOptional = true; profile_form.setName($name); profile_form.initialize();");
         $renderer->items()->append($script);
     }

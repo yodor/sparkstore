@@ -96,7 +96,7 @@ class CheckoutDeliveryCourier extends CheckoutContent
         }
         $page->base()->items()->append($form);
 
-        $name = json_encode(CheckoutDeliveryCourier::FORM);
+        $name = Spark::ScriptValue(CheckoutDeliveryCourier::FORM);
         $this->navigation(CheckoutContent::NAV_LEFT, tr("Back"), "edit", $this->backURL());
         $this->navigation(CheckoutContent::NAV_RIGHT, tr("Continue"), "checkout", "javascript:document.forms[$name].submit();");
     }

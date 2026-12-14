@@ -43,7 +43,7 @@ class SectionChooserScript extends InlineScript implements IPageComponent
 {
     protected function finalize() : void
     {
-        $title = json_encode(tr("Choose sections"), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT);
+        $title = Spark::ScriptValue(tr("Choose sections"));
         $code = <<<JS
         function showSectionChooserForm(prodID)
         {
@@ -63,7 +63,7 @@ class ImportUpdateScript extends InlineScript implements IPageComponent
 {
     protected function finalize() : void
     {
-        $title = json_encode(tr("Choose a file"), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT);
+        $title = Spark::ScriptValue(tr("Choose a file"));
         $code = <<<JS
         function showImportUpdateDialog()
         {

@@ -65,7 +65,7 @@ class CheckoutRowEditor extends CheckoutContent
         if ($this->baseClass !== "") $page->base()->addClassName($this->baseClass);
         $page->base()->items()->append($renderer);
 
-        $name = json_encode($this->form->getName());
+        $name = Spark::ScriptValue($this->form->getName());
         $this->navigation(CheckoutContent::NAV_LEFT, tr("Back"), "edit", $this->backURL());
         $this->navigation(CheckoutContent::NAV_RIGHT, tr("Continue"), "checkout", "javascript:document.forms[$name].submit();");
     }
