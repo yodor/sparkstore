@@ -42,7 +42,7 @@ class ImagesExporter extends ProductExporter {
 
     public function getToolTipText() : string
     {
-        return "Download full products - images part";
+        return tr("Download the photos of all products (ZIP)");
     }
 
     public function process() : void
@@ -269,7 +269,8 @@ abstract class CSVProductExporter extends ProductExporter
 
     public function getToolTipText() : string
     {
-        return "Download CSV - " . $this->typeName;
+        $names = array("facebook" => "Facebook", "google" => "Google", "google_merchant" => "Google Merchant");
+        return tr("Download the products CSV for %s", $names[$this->typeName] ?? $this->typeName);
     }
 
     public function __destruct()
@@ -494,7 +495,7 @@ class FullCSVExporter extends CSVProductExporter
 
     public function getToolTipText(): string
     {
-        return "Download CSV full products - data part";
+        return tr("Download all product data (CSV)");
     }
 
     protected function createKeys(): void
@@ -533,7 +534,7 @@ class UpdateCSVExporter extends CSVProductExporter
 
     public function getToolTipText(): string
     {
-        return "Download products data for external edit";
+        return tr("Download the product data for editing (CSV)");
     }
 
     protected function createKeys(): void

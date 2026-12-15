@@ -17,18 +17,15 @@ body[path="/store/products"] .actions .Action[action="google"] {
 }
 
 body[path="/store/products"] .actions .Action[action="google_merchant"] {
-    /*background-image: url("../images/page_actions/download_csv_google.svg");*/
-
+    background-image: url("../images/page_actions/download_csv_google_merchant.svg");
 }
 
 body[path="/store/products"] .actions .Action[action="full"] {
-    /*background-image: url("../images/page_actions/download_csv_google.svg");*/
-
+    background-image: url("../images/page_actions/download_csv_full.svg");
 }
 
 body[path="/store/products"] .actions .Action[action="images"] {
-    /*background-image: url("../images/page_actions/download_csv_google.svg");*/
-
+    background-image: url("../images/page_actions/download_images_zip.svg");
 }
 
 body[path="/store/products"] .actions .Action[action="export_update"] {

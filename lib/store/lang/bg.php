@@ -277,4 +277,10 @@ return array(
     'Product does not exist or is not accessible right now' => 'Продуктът не съществува или в момента не е достъпен',
     'Not enough stock amount' => 'Няма достатъчна наличност',
     'The promo price must be lower than the sell price' => 'Промоционалната цена трябва да е по-ниска от продажната',
+
+    //the downloads of the products list
+    'Download the photos of all products (ZIP)' => 'Изтегляне на снимките на всички продукти (ZIP)',
+    'Download the products CSV for %s' => 'Изтегляне на CSV с продуктите за %s',
+    'Download all product data (CSV)' => 'Изтегляне на всички данни за продуктите (CSV)',
+    'Download the product data for editing (CSV)' => 'Изтегляне на данните за продуктите за редакция (CSV)',
 );
