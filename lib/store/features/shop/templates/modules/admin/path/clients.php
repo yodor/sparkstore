@@ -6,6 +6,7 @@ include_once("components/renderers/cells/NumericCell.php");
 include_once("components/renderers/cells/ActionsCell.php");
 include_once("templates/content/BeanList.php");
 include_once("components/TableColumn.php");
+include_once("utils/bulk/UpdateBulkAction.php");
 
 //registered clients - list only, accounts are created by the clients themselves
 $bean = new UsersBean();
@@ -57,5 +58,10 @@ $config->observer = function (TemplateEvent $event) {
         $cell->getActions()->append($enable);
 
         $view->getColumn("suspend")->setCellRenderer($cell);
+
+        //the selected accounts: Disable / Enable (and Delete when the list deletes)
+        $bulk = $content->enableSelection();
+        $bulk->addAction(new UpdateBulkAction("disable", tr("Disable"), array("suspend" => 1)));
+        $bulk->addAction(new UpdateBulkAction("enable", tr("Enable"), array("suspend" => 0)));
     }
 };

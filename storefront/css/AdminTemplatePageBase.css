@@ -229,8 +229,15 @@ body[path="/store/products"] .actions .Action[action="ExportImport"] {
 }
 
 /*Store > Feeds: the addresses of the product feeds*/
-.ProductFeeds {
+.ProductFeeds .ProductFeedsChannels {
     max-width: 60em;
+    text-align: left;
+}
+
+/* the address of a made feed - in its cell */
+.ProductFeeds .Cell .address INPUT {
+    flex-basis: 14em;
+    font-size: 0.85em;
 }
 
 .ProductFeeds .feed {

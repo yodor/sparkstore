@@ -1,11 +1,15 @@
 <?php
-//the product feed of a shopping channel - /feeds/google.xml, /feeds/facebook.xml (main init.php maps them here):
-//ProductFeed, the channel by the name of the file
+//a product feed - /feeds/<name>.xml (main init.php maps them here, the name as 'feed'): google, facebook - all the
+//products on sale; another name - a feed made in the products list (ProductFeedsBean)
 include_once("store/utils/feed/ProductFeed.php");
 
-$channel = basename((string)parse_url((string)($_SERVER["REQUEST_URI"] ?? ""), PHP_URL_PATH), ".xml");
-if (!in_array($channel, ProductFeed::CHANNELS, true)) {
+$name = strtolower((string)($_GET["feed"] ?? ""));
+try {
+    $feed = new ProductFeed($name);
+}
+catch (Exception $e) {
+    Debug::ErrorLog("Feed '$name': " . $e->getMessage());
     http_response_code(404);
     return;
 }
-(new ProductFeed($channel))->send();
+$feed->send();

@@ -4,6 +4,7 @@ include_once("templates/content/BeanList.php");
 include_once("store/beans/StorePromosBean.php");
 include_once("store/forms/StorePromoInputForm.php");
 include_once("iterators/SelectQuery.php");
+include_once("objects/events/TemplateEvent.php");
 
 if (URL::Current()->contains("editID")) {
     $config = BeanEditor::Configure(StorePromosBean::class, StorePromoInputForm::class);
@@ -27,4 +28,11 @@ else {
     $config->iterator = $query;
 
     $config->clearNavigation = true;
+
+    $config->observer = function (TemplateEvent $event) {
+        if (!$event->isEvent(TemplateEvent::CONTENT_INITIALIZED)) return;
+        $content = $event->getSource();
+        if (!($content instanceof BeanList)) throw new Exception("Incorrect event source - expecting BeanList");
+        $content->enableSelection();
+    };
 }

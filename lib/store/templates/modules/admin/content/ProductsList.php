@@ -1,4 +1,5 @@
 <?php
+include_once("utils/bulk/UpdateBulkAction.php");
 include_once("store/utils/url/ProductURL.php");
 include_once("utils/ImageSizes.php");
 include_once("templates/content/BeanList.php");
@@ -12,9 +13,11 @@ include_once("store/beans/BrandsBean.php");
 include_once("store/responders/json/SectionChooserFormResponder.php");
 include_once("store/responders/json/ImportUpdateFormResponder.php");
 include_once("store/utils/export/ProductExportActions.php");
+include_once("store/utils/feed/CreateFeedAction.php");
 include_once("components/InlineScript.php");
 include_once("store/beans/ProductViewLogBean.php");
 include_once("store/utils/CatalogParts.php");
+include_once("store/utils/ProductListFilter.php");
 include_once("components/renderers/cells/TableCell.php");
 
 class ScrollTopCookiesScript extends InlineScript implements IPageComponent
@@ -137,6 +140,7 @@ class ProductsList extends BeanList {
             . "<div class='list' id='ExportImportMenu' popover>"
             . $item("export_archive", tr("Catalog archive (ZIP)"))
             . $item("export_edit", tr("Export for editing (CSV)"))
+            . "<hr>" . $item("create_feed", tr("Create a feed") . "…")
             . "<hr><a class='Action' action='import_update' href='javascript:showImportUpdateDialog()'>" . htmlspecialchars(tr("Import changes") . "…", ENT_QUOTES) . "</a>"
             . "</div>");
         $collection->append($menu);
@@ -179,13 +183,8 @@ class ProductsList extends BeanList {
         );
         $this->fields = ProductsList::EnabledFields($this->fields);
 
-        $search_fields = array("p.product_name", "category_name", "p.prodID", "p.price");
-        if (CatalogParts::Enabled(CatalogParts::CLASSES)) $search_fields[] = "class_name";
-        if (CatalogParts::Enabled(CatalogParts::BRANDS)) $search_fields[] = "p.brand_name";
-        if (CatalogParts::Enabled(CatalogParts::SECTIONS)) $search_fields[] = "section_title";
-
         $this->search->getForm()->getInput("keyword")->getRenderer()->input()->setAttribute("placeholder", tr("Search a product"));
-        $this->search->getForm()->setColumns($search_fields);
+        $this->search->getForm()->setColumns(ProductListFilter::SearchColumns());
         $this->search->getForm()->getRenderer()->setMethod(FormRenderer::METHOD_GET);
 
         $this->initializeSearchForm();
@@ -196,70 +195,8 @@ class ProductsList extends BeanList {
 //            $this->getPage()->addParameterName(KeywordSearch::SUBMIT_KEY);
 //        }
 
-        $qry = $this->bean->query();
-        $qry->stmt->columns(
-            "p.prodID",
-            "p.product_name",
-            "p.visible",
-            "p.price",
-            "p.promo_price",
-            "p.stock_amount",
-            "p.insert_date",
-            "p.update_date",
-            "p.catID",
-        );
-
-        $qry->stmt->alias("(SELECT pp.ppID FROM product_photos pp WHERE pp.prodID = p.prodID ORDER BY pp.position ASC LIMIT 1)", "cover_photo");
-
-        $qry->stmt->columns("pc.category_name", "pvl.order_counter", "pvl.view_counter");
-        //the category with its parents (Books > Fiction > Novels) - shown in the category column
-        $qry->stmt->alias("(SELECT GROUP_CONCAT(parent.category_name ORDER BY parent.lft SEPARATOR ' > ')
-            FROM product_categories node JOIN product_categories parent ON node.lft BETWEEN parent.lft AND parent.rgt
-            WHERE node.catID = p.catID)", "category_path");
-
-        $qry->stmt->from(" products p ")
-            ->leftJoin("product_categories pc")->on("pc.catID = p.catID")
-            ->leftJoin("product_view_log pvl")->on("pvl.prodID = p.prodID");
-
-        if (CatalogParts::Enabled(CatalogParts::BRANDS)) {
-            $qry->stmt->columns("p.brand_name");
-        }
-
-        if (CatalogParts::Enabled(CatalogParts::CLASSES)) {
-            $qry->stmt->columns("pcls.class_name");
-            $qry->stmt->from()->leftJoin("product_classes pcls")->on("pcls.pclsID = p.pclsID");
-
-            $qry->stmt->alias("(SELECT 
-            GROUP_CONCAT(CONCAT(a.name,':', cast(pcav.value as char)) ORDER BY a.attrID ASC SEPARATOR '<BR>')
-            FROM product_class_attribute_values pcav 
-            JOIN product_class_attributes pca ON pca.pcaID = pcav.pcaID 
-            JOIN attributes a ON a.attrID = pca.attrID
-            WHERE pcav.prodID = p.prodID )", "product_attributes");
-        }
-
-        if (CatalogParts::Enabled(CatalogParts::VARIANTS)) {
-            $qry->stmt->alias("(SELECT 
-            GROUP_CONCAT(label SEPARATOR '<BR>') FROM 
-            (SELECT 
-                CONCAT(vo.option_name, ':', GROUP_CONCAT(vo.option_value ORDER BY vo.prodID, vo.pclsID ASC, vo.parentID ASC, vo.position ASC SEPARATOR ';')) as label,
-                p1.prodID
-                FROM product_variants pv 
-                JOIN variant_options vo ON vo.voID = pv.voID 
-                JOIN products p1 ON p1.prodID = pv.prodID
-            GROUP BY vo.option_name
-            ) AS temp WHERE temp.prodID = p.prodID)", "product_variants");
-        }
-
-        if (CatalogParts::Enabled(CatalogParts::SECTIONS)) {
-            //the sections of a product, and section_title for the section filter and the keyword search
-            $qry->stmt->alias("GROUP_CONCAT(DISTINCT s.section_title SEPARATOR '<BR>')", "sections");
-            $qry->stmt->from()
-                ->leftJoin("product_sections ps")->on("ps.prodID = p.prodID")
-                ->leftJoin("sections s")->on("s.secID = ps.secID");
-            $qry->stmt->group_by = " p.prodID ";
-        }
-
-        $this->setIterator($qry);
+        //the query of the list and its filter - shared with the feeds made from a filter
+        $this->setIterator(ProductListFilter::Query());
     }
 
 
@@ -357,45 +294,13 @@ class ProductsList extends BeanList {
         $this->search->processInput();
 
         if ($this->search->isProcessed()) {
-
+            //the values of the filter form (validated by its inputs) - ProductListFilter applies them
+            $values = array();
             $form = $this->search->getForm();
-
-            if ($form->haveInput("filter_brand")) {
-                $filter_brand = $form->getInput("filter_brand")->getValue();
-                if ($filter_brand) {
-                    $this->query->stmt->where()->match("p.brand_name", $filter_brand);
-                }
+            foreach (ProductListFilter::NAMES as $name) {
+                if ($form->haveInput($name)) $values[$name] = $form->getInput($name)->getValue();
             }
-
-            if ($form->haveInput("filter_section")) {
-                $filter_section = $form->getInput("filter_section")->getValue();
-                if ($filter_section) {
-                    $this->query->stmt->where()->match("section_title", $filter_section);
-//                    $this->query->stmt->having(" sections LIKE :filter_section");
-//                    $this->query->stmt->bind(":filter_section", "%$filter_section%");
-                }
-            }
-
-            if ($form->haveInput("filter_catID")) {
-                $filter_catID = $form->getInput("filter_catID")->getValue();
-                if ($filter_catID>0) {
-                    $this->query->stmt->where()->match("p.catID", $filter_catID);
-                }
-            }
-
-            if ($form->haveInput("filter_class")) {
-                $filter_class = $form->getInput("filter_class")->getValue();
-                if ($filter_class) {
-                    $this->query->stmt->where()->match("class_name", $filter_class);
-//                    $this->query->stmt->bind(":filter_class", );
-                }
-            }
-
-            if ($form->getInput("keyword")->getValue()) {
-                $clauses = $form->prepareClauseCollection("OR");
-                $clauses->copyTo($this->query->stmt->where());
-
-            }
+            ProductListFilter::Apply($this->query->stmt, $values);
         }
 
         $this->query->stmt->setMeta("ProductListSelect");
@@ -467,10 +372,13 @@ class ProductsList extends BeanList {
             });
         }
 
-        //rows can be selected - Delete, the downloads of the selection (also of the whole list: Export / Import)
+        //rows can be selected - Delete, Show / Hide, the downloads, a feed of the selection (also of the whole list: Export / Import)
         $bulk = $this->enableSelection();
+        $bulk->addAction(new UpdateBulkAction("show", tr("Show"), array("visible" => 1)));
+        $bulk->addAction(new UpdateBulkAction("hide", tr("Hide"), array("visible" => 0)));
         $bulk->addAction(new ExportEditCSVAction());
         $bulk->addAction(new CatalogArchiveAction());
+        $bulk->addAction(new CreateFeedAction());
 
     }
 }

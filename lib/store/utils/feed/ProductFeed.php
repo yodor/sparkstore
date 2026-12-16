@@ -4,6 +4,8 @@ include_once("store/beans/ProductPhotosBean.php");
 include_once("store/utils/url/ProductURL.php");
 include_once("store/utils/StoreImageSize.php");
 include_once("storage/StorageItem.php");
+include_once("store/beans/ProductFeedsBean.php");
+include_once("store/utils/ProductListFilter.php");
 
 /**
  * The product feed of the store for the shopping channels - an RSS 2.0 file with the Google product fields (g:),
@@ -12,30 +14,77 @@ include_once("storage/StorageItem.php");
  *
  * The products on sale only (visible, a price above 0), in the order of their ids; read in parts - a big catalog
  * does not fill the memory. The prices are those the visitors see (promotions included: sale_price).
+ *
+ * Besides those of all the products (CHANNELS), the feeds made in the products list (ProductFeedsBean):
+ * /feeds/<name>.xml - a fixed list of products, or those of a filter of the list (the feed follows the catalog).
  */
 class ProductFeed
 {
     const array CHANNELS = array("google", "facebook");
     const string NS = "http://base.google.com/ns/1.0";
+    //the name of a feed - its file name (/feeds/<name>.xml)
+    const string NAME_PATTERN = "[a-z0-9][a-z0-9\\-]{0,63}";
 
-    protected string $channel;
+    protected string $name;
+    protected string $title = "";
+    //the products of a made feed (null: all on sale)
+    protected ?array $only = null;
 
     /**
-     * @param string $channel one of CHANNELS
-     * @throws Exception
+     * @param string $name one of CHANNELS, or the name of a made feed (ProductFeedsBean)
+     * @throws Exception an unknown feed
      */
-    public function __construct(string $channel)
+    public function __construct(string $name)
     {
-        if (!in_array($channel, ProductFeed::CHANNELS, true)) throw new Exception("Unknown feed channel");
-        $this->channel = $channel;
+        $this->name = $name;
+        if (in_array($name, ProductFeed::CHANNELS, true)) return;
+
+        if (!ProductFeed::ValidName($name)) throw new Exception("Unknown feed");
+        $row = (new ProductFeedsBean())->getResult("feed_name", $name, "title", "filter", "products");
+        if (!is_array($row)) throw new Exception("Unknown feed");
+        $this->title = trim((string)$row["title"]);
+        $ids = ProductFeedsBean::ProductIDs($row);
+        $this->only = (count($ids) > 0) ? $ids : ProductListFilter::ProductIDs(ProductFeedsBean::FilterValues($row));
     }
 
     /**
-     * The address of the feed of '$channel'
+     * A name a feed can have: NAME_PATTERN (lower case letters, digits, '-')
      */
-    public static function FeedURL(string $channel) : string
+    public static function ValidName(string $name) : bool
     {
-        return (new URL(Spark::Get(Config::LOCAL) . "/feeds/" . $channel . ".xml"))->fullURL()->toString();
+        return (bool)preg_match("/^" . ProductFeed::NAME_PATTERN . "$/", $name);
+    }
+
+    /**
+     * The address of the feed '$name'
+     */
+    public static function FeedURL(string $name) : string
+    {
+        return (new URL(Spark::Get(Config::LOCAL) . "/feeds/" . $name . ".xml"))->fullURL()->toString();
+    }
+
+    /**
+     * The products the feed can have (null: all on sale) - those on sale of them are in it
+     */
+    public function productIDs() : ?array
+    {
+        return $this->only;
+    }
+
+    /**
+     * The count of the products in the feed (on sale)
+     * @throws Exception
+     */
+    public function count() : int
+    {
+        if (is_array($this->only) && count($this->only) < 1) return 0;
+        $query = (new SellableProducts())->query("prodID");
+        $query->stmt->where()->expression("visible = 1 AND sell_price > 0");
+        if (is_array($this->only)) {
+            $query->stmt->where()->expression("prodID IN (" . implode(",", array_map("intval", $this->only)) . ")");
+        }
+        $query->stmt->group_by = " prodID ";
+        return $query->count();
     }
 
     /**
@@ -70,7 +119,7 @@ class ProductFeed
         $xml->writeAttribute("version", "2.0");
         $xml->writeAttribute("xmlns:g", ProductFeed::NS);
         $xml->startElement("channel");
-        $xml->writeElement("title", $siteTitle);
+        $xml->writeElement("title", ($this->title !== "") ? $this->title : $siteTitle);
         $xml->writeElement("link", (new URL(Spark::Get(Config::LOCAL) . "/"))->fullURL()->toString());
         $xml->writeElement("description", $siteTitle);
 
@@ -100,6 +149,10 @@ class ProductFeed
         $query = $bean->query("prodID", "product_name", "product_description", "seo_description", "brand_name",
                               "price", "sell_price", "stock_amount", "visible");
         $query->stmt->where()->expression("prodID > $after AND visible = 1 AND sell_price > 0");
+        if (is_array($this->only)) {
+            if (count($this->only) < 1) return array();
+            $query->stmt->where()->expression("prodID IN (" . implode(",", array_map("intval", $this->only)) . ")");
+        }
         $query->stmt->group_by = " prodID ";
         $query->stmt->order("prodID", OrderDirection::ASC);
         $query->stmt->limit($count);
