@@ -5,7 +5,7 @@ include_once("beans/DBTableBean.php");
  * The feeds made in the products list (Admin > Store > Feeds) - besides the feeds of all the products on sale
  * (google, facebook): /feeds/<feed_name>.xml. The products of a feed: 'products' (ids, comma separated - a fixed
  * list, made from a selection) when set, else those of 'filter' (the values of the list's filter, JSON - the
- * feed follows the catalog, ProductListFilter); the products on sale only (ProductFeed).
+ * feed follows the catalog, ProductsListQuery); the products on sale only (ProductFeed).
  */
 class ProductFeedsBean extends DBTableBean
 {
@@ -36,7 +36,7 @@ class ProductFeedsBean extends DBTableBean
     }
 
     /**
-     * The filter values of a feed following the catalog (ProductListFilter::Values)
+     * The filter values of a feed following the catalog (ProductsListQuery::Values)
      */
     public static function FilterValues(array $row) : array
     {

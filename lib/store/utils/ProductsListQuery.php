@@ -9,7 +9,7 @@ include_once("forms/KeywordSearchForm.php");
  * filter (ProductFeedsBean) reads the same products later: the category, brand, section, class and the keyword
  * search, as the filter form of the list sends them (NAMES).
  */
-class ProductListFilter
+class ProductsListQuery
 {
     //the values of the filter - the inputs of the search form of the list
     const array NAMES = array("filter_catID", "filter_brand", "filter_section", "filter_class", "keyword");
@@ -118,7 +118,7 @@ class ProductListFilter
      */
     public static function Apply(SQLSelect $stmt, array $values) : void
     {
-        $values = ProductListFilter::Values($values);
+        $values = ProductsListQuery::Values($values);
         if (isset($values["filter_brand"])) $stmt->where()->match("p.brand_name", $values["filter_brand"]);
         if (isset($values["filter_section"])) $stmt->where()->match("section_title", $values["filter_section"]);
         if (isset($values["filter_catID"])) $stmt->where()->match("p.catID", $values["filter_catID"]);
@@ -126,7 +126,7 @@ class ProductListFilter
         if (isset($values["keyword"])) {
             //every word in one of the columns (KeywordSearchForm)
             $form = new KeywordSearchForm();
-            $form->setColumns(ProductListFilter::SearchColumns());
+            $form->setColumns(ProductsListQuery::SearchColumns());
             $form->getInput("keyword")->setValue($values["keyword"]);
             $form->prepareClauseCollection("OR")->copyTo($stmt->where());
         }
@@ -139,8 +139,8 @@ class ProductListFilter
      */
     public static function ProductIDs(array $values) : array
     {
-        $query = ProductListFilter::Query(false);
-        ProductListFilter::Apply($query->stmt, $values);
+        $query = ProductsListQuery::Query(false);
+        ProductsListQuery::Apply($query->stmt, $values);
         $query->stmt->order("p.prodID", OrderDirection::ASC);
         $query->exec();
         $ids = array();
@@ -155,7 +155,7 @@ class ProductListFilter
      */
     public static function Describe(array $values) : string
     {
-        $values = ProductListFilter::Values($values);
+        $values = ProductsListQuery::Values($values);
         $parts = array();
         if (isset($values["filter_catID"])) {
             $name = (string)(new ProductCategoriesBean())->getValue((int)$values["filter_catID"], "category_name");

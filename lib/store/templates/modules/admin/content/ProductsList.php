@@ -17,7 +17,7 @@ include_once("store/utils/feed/CreateFeedAction.php");
 include_once("components/InlineScript.php");
 include_once("store/beans/ProductViewLogBean.php");
 include_once("store/utils/CatalogParts.php");
-include_once("store/utils/ProductListFilter.php");
+include_once("store/utils/ProductsListQuery.php");
 include_once("components/renderers/cells/TableCell.php");
 
 class ScrollTopCookiesScript extends InlineScript implements IPageComponent
@@ -184,7 +184,7 @@ class ProductsList extends BeanList {
         $this->fields = ProductsList::EnabledFields($this->fields);
 
         $this->search->getForm()->getInput("keyword")->getRenderer()->input()->setAttribute("placeholder", tr("Search a product"));
-        $this->search->getForm()->setColumns(ProductListFilter::SearchColumns());
+        $this->search->getForm()->setColumns(ProductsListQuery::SearchColumns());
         $this->search->getForm()->getRenderer()->setMethod(FormRenderer::METHOD_GET);
 
         $this->initializeSearchForm();
@@ -196,7 +196,7 @@ class ProductsList extends BeanList {
 //        }
 
         //the query of the list and its filter - shared with the feeds made from a filter
-        $this->setIterator(ProductListFilter::Query());
+        $this->setIterator(ProductsListQuery::Query());
     }
 
 
@@ -294,13 +294,13 @@ class ProductsList extends BeanList {
         $this->search->processInput();
 
         if ($this->search->isProcessed()) {
-            //the values of the filter form (validated by its inputs) - ProductListFilter applies them
+            //the values of the filter form (validated by its inputs) - ProductsListQuery applies them
             $values = array();
             $form = $this->search->getForm();
-            foreach (ProductListFilter::NAMES as $name) {
+            foreach (ProductsListQuery::NAMES as $name) {
                 if ($form->haveInput($name)) $values[$name] = $form->getInput($name)->getValue();
             }
-            ProductListFilter::Apply($this->query->stmt, $values);
+            ProductsListQuery::Apply($this->query->stmt, $values);
         }
 
         $this->query->stmt->setMeta("ProductListSelect");

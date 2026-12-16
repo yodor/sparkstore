@@ -5,7 +5,7 @@ include_once("store/utils/url/ProductURL.php");
 include_once("store/utils/StoreImageSize.php");
 include_once("storage/StorageItem.php");
 include_once("store/beans/ProductFeedsBean.php");
-include_once("store/utils/ProductListFilter.php");
+include_once("store/utils/ProductsListQuery.php");
 
 /**
  * The product feed of the store for the shopping channels - an RSS 2.0 file with the Google product fields (g:),
@@ -44,7 +44,7 @@ class ProductFeed
         if (!is_array($row)) throw new Exception("Unknown feed");
         $this->title = trim((string)$row["title"]);
         $ids = ProductFeedsBean::ProductIDs($row);
-        $this->only = (count($ids) > 0) ? $ids : ProductListFilter::ProductIDs(ProductFeedsBean::FilterValues($row));
+        $this->only = (count($ids) > 0) ? $ids : ProductsListQuery::ProductIDs(ProductFeedsBean::FilterValues($row));
     }
 
     /**

@@ -5,7 +5,7 @@ include_once("components/renderers/cells/TableCell.php");
 include_once("components/renderers/cells/DateCell.php");
 include_once("store/utils/feed/ProductFeed.php");
 include_once("store/beans/ProductFeedsBean.php");
-include_once("store/utils/ProductListFilter.php");
+include_once("store/utils/ProductsListQuery.php");
 include_once("components/KeywordSearch.php");
 
 /**
@@ -54,7 +54,7 @@ class ProductFeeds extends BeanList
                     return;
                 }
                 $values = ProductFeedsBean::FilterValues($data);
-                $description = ProductListFilter::Describe($values);
+                $description = ProductsListQuery::Describe($values);
                 if ($description === "") {
                     $this->setContents($text(tr("All products")));
                     return;

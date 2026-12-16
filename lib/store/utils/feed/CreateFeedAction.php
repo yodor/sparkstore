@@ -1,7 +1,7 @@
 <?php
 include_once("utils/bulk/BulkAction.php");
 include_once("store/beans/ProductFeedsBean.php");
-include_once("store/utils/ProductListFilter.php");
+include_once("store/utils/ProductsListQuery.php");
 
 /**
  * Products list > Create a feed: a feed (ProductFeedsBean) of the selected products - a fixed list; of the whole
@@ -21,9 +21,9 @@ class CreateFeedAction extends BulkAction
         $row = array("feed_name" => "feed-" . bin2hex(random_bytes(4)));
         if ($this->wholeList) {
             //the filter of the list (the request of the list - its address)
-            $values = ProductListFilter::Values($_GET);
+            $values = ProductsListQuery::Values($_GET);
             $row["filter"] = json_encode($values, JSON_UNESCAPED_UNICODE);
-            $description = ProductListFilter::Describe($values);
+            $description = ProductsListQuery::Describe($values);
             $row["title"] = ($description !== "") ? $description : tr("All products");
         }
         else {
