@@ -21,6 +21,8 @@ class SectionBannersBean extends OrderedDataBean
     public function __construct()
     {
         parent::__construct("section_banners");
+        //the banners of each section in their order
+        $this->setPositionScope("secID");
     }
 
 }

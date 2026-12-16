@@ -21,6 +21,8 @@ class ProductCategoryBannersBean extends OrderedDataBean
     public function __construct()
     {
         parent::__construct("product_category_banners");
+        //the banners of each category in their order
+        $this->setPositionScope("catID");
     }
 
 }

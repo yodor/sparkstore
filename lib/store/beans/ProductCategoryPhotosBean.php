@@ -18,6 +18,8 @@ class ProductCategoryPhotosBean extends OrderedDataBean
     public function __construct()
     {
         parent::__construct("product_category_photos");
+        //the photos of each category in their order
+        $this->setPositionScope("catID");
     }
 
     //return ppID

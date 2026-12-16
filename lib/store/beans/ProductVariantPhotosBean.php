@@ -17,5 +17,7 @@ class ProductVariantPhotosBean extends OrderedDataBean
     public function __construct(?DBDriver $dbdriver = NULL)
     {
         parent::__construct("product_variant_photos", $dbdriver);
+        //the photos of each variant in their order
+        $this->setPositionScope("pvID");
     }
 }

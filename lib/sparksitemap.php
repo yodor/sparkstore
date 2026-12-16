@@ -10,7 +10,7 @@ $bean = new SellableProducts();
 
 $qry = $bean->query("prodID", "product_name", "update_date");
 
-$qry->stmt->alias("(SELECT GROUP_CONCAT(pp.ppID SEPARATOR ';') FROM product_photos pp WHERE pp.prodID=sellable_products.prodID ORDER BY pp.position ASC)", "photos");
+$qry->stmt->alias("(SELECT GROUP_CONCAT(pp.ppID ORDER BY pp.position ASC SEPARATOR ';') FROM product_photos pp WHERE pp.prodID=sellable_products.prodID)", "photos");
 $qry->stmt->group_by = " prodID ";
 
 $qry->exec();
