@@ -2,13 +2,13 @@
 include_once("store/beans/SectionsBean.php");
 include_once("templates/content/BeanEditor.php");
 include_once("store/beans/SectionBannersBean.php");
-include_once("forms/PhotoForm.php");
+include_once("forms/BannerForm.php");
 include_once("templates/content/BeanGallery.php");
 Template::Condition( new BeanKeyCondition(new SectionsBean(), Module::PathURL("/store/sections"), array("section_title")) );
 
 if (URL::Current()->contains("editID")) {
 
-    $config = BeanEditor::Configure(SectionBannersBean::class, PhotoForm::class);
+    $config = BeanEditor::Configure(SectionBannersBean::class, BannerForm::class);
 
     //Signal TemplateContent to use Template::Condition during setup() call to add match() on the default bean->select,
     //by doing so subsequent query() calls of the bean would return filtered data for the iterators
