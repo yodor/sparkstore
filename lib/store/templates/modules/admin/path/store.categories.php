@@ -12,6 +12,7 @@ if (URL::Current()->contains("editID")) {
 }
 else {
     $config = BeanTree::Configure(ProductCategoriesBean::class);
+    $config->title = tr("Categories");
 
     $config->listFields = array("category_name"=>"Category Name");
 
