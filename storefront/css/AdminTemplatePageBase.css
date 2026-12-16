@@ -8,36 +8,6 @@ body[path="/store/products"] .actions {
 
 }
 
-body[path="/store/products"] .actions .Action[action="facebook"] {
-    background-image: url("../images/page_actions/download_csv_facebook.svg");
-}
-
-body[path="/store/products"] .actions .Action[action="google"] {
-    background-image: url("../images/page_actions/download_csv_google.svg");
-}
-
-body[path="/store/products"] .actions .Action[action="google_merchant"] {
-    background-image: url("../images/page_actions/download_csv_google_merchant.svg");
-}
-
-body[path="/store/products"] .actions .Action[action="full"] {
-    background-image: url("../images/page_actions/download_csv_full.svg");
-}
-
-body[path="/store/products"] .actions .Action[action="images"] {
-    background-image: url("../images/page_actions/download_images_zip.svg");
-}
-
-body[path="/store/products"] .actions .Action[action="export_update"] {
-    background-image: url("../../sparkfront/images/icon_sort_desc.svg");
-
-}
-
-body[path="/store/products"] .actions .Action[action="import_update"] {
-    background-image: url("../../sparkfront/images/icon_sort_asc.svg");
-
-}
-
 body[path="/store/products"] .Cell .ImageList .Image {
     max-height: 64px;
 }
@@ -212,6 +182,82 @@ body[path="/orders/details"] .actions_title .Action:not([action="Back"]):not([ac
     display: inline-flex;
     align-items: center;
     white-space: nowrap;
+}
+
+body[path="/store/products"] .actions .Action[action="ExportImport"] {
+    background-image: url("../images/page_actions/export_import.svg");
+}
+
+/*the preview of 'Import changes' (ImportUpdateFormResponder) in its dialog*/
+.ImportPreview .summary .error,
+.ImportPreview .errors {
+    color: #b42318;
+}
+
+.ImportPreview .changes {
+    max-height: 50vh;
+    overflow: auto;
+    border: 1px solid #d9e0e7;
+}
+
+.ImportPreview TABLE {
+    border-collapse: collapse;
+    font-size: 0.9em;
+}
+
+.ImportPreview TH,
+.ImportPreview TD {
+    padding: 0.3em 0.5em;
+    border-bottom: 1px solid #e3e8ee;
+    text-align: left;
+    vertical-align: top;
+}
+
+.ImportPreview TH {
+    position: sticky;
+    top: 0;
+    background: #f0f3f7;
+}
+
+.ImportPreview S {
+    color: #7b8794;
+}
+
+.ImportPreview .errors UL {
+    max-height: 20vh;
+    overflow: auto;
+}
+
+/*Store > Feeds: the addresses of the product feeds*/
+.ProductFeeds {
+    max-width: 60em;
+}
+
+.ProductFeeds .feed {
+    margin: 1.2em 0;
+}
+
+.ProductFeeds .address {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5em;
+    align-items: center;
+}
+
+.ProductFeeds .address INPUT {
+    flex: 1 1 28em;
+    max-width: 100%;
+    padding: 0.4em;
+    font-family: monospace;
+}
+
+.ProductFeeds BUTTON.copy.done {
+    background: #e7f6ec;
+}
+
+.ProductFeeds .how {
+    color: #52606d;
+    font-size: 0.9em;
 }
 
 }

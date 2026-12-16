@@ -11,7 +11,7 @@ include_once("store/beans/ProductSectionsBean.php");
 include_once("store/beans/BrandsBean.php");
 include_once("store/responders/json/SectionChooserFormResponder.php");
 include_once("store/responders/json/ImportUpdateFormResponder.php");
-include_once("store/utils/DownloadCSVProducts.php");
+include_once("store/utils/export/ProductExportActions.php");
 include_once("components/InlineScript.php");
 include_once("store/beans/ProductViewLogBean.php");
 include_once("store/utils/CatalogParts.php");
@@ -93,8 +93,6 @@ class ProductsList extends BeanList {
             CatalogParts::VARIANTS => array("product_variants"),
         );
     }
-
-    protected DownloadCSVProducts $dcsv_responder;
     protected ImportUpdateFormResponder $import_responder;
 
     /**
@@ -125,25 +123,29 @@ class ProductsList extends BeanList {
     {
         parent::fillPageActions($collection);
 
-        $typeNames = $this->dcsv_responder->getProcessorTypes();
-
-        foreach ($typeNames as $idx=>$typeName) {
-            $action = $this->dcsv_responder->createAction($typeName);
-            $collection->append($action);
-        }
-
-        $action = new Action("import_update");
-        $action->getURL()->fromString("javascript:showImportUpdateDialog()");
-        $action->setTooltip(tr("Import product data from external edit"));
-        $collection->append($action);
+        //Export / Import: the downloads of the selected products - none selected: of the whole list (its filter);
+        //the edit file back (the import with its preview). The menu of the rows (ActionsMenu.js) - ListSelection.js
+        //runs the items with 'data-bulk'
+        $title = Spark::AttributeValue(tr("Export / Import - the selected products, else the whole list"));
+        $item = fn(string $bulk, string $label) => "<a class='Action' action='$bulk' data-bulk='$bulk' href='#'>" . htmlspecialchars($label, ENT_QUOTES) . "</a>";
+        $menu = new Action("ExportImport");
+        $menu->setTagName("div");
+        $menu->addClassName("ActionsMenu");
+        $menu->addClassName("page");
+        $menu->setContents(
+            "<button type='button' class='more' popovertarget='ExportImportMenu' aria-label='$title' title='$title'></button>"
+            . "<div class='list' id='ExportImportMenu' popover>"
+            . $item("export_archive", tr("Catalog archive (ZIP)"))
+            . $item("export_edit", tr("Export for editing (CSV)"))
+            . "<hr><a class='Action' action='import_update' href='javascript:showImportUpdateDialog()'>" . htmlspecialchars(tr("Import changes") . "…", ENT_QUOTES) . "</a>"
+            . "</div>");
+        $collection->append($menu);
     }
 
     public function __construct()
     {
 
         parent::__construct();
-
-        $this->dcsv_responder = new DownloadCSVProducts();
         $this->import_responder = new ImportUpdateFormResponder();
 
         new ImportUpdateScript();
@@ -398,15 +400,6 @@ class ProductsList extends BeanList {
 
         $this->query->stmt->setMeta("ProductListSelect");
 
-        //serialize for product export
-        if ($this->cmp instanceof TableView) {
-            $itr = $this->cmp->getIterator();
-            if ($itr instanceof SelectQuery) {
-                Session::Set("ProductListSelect", serialize($itr->stmt));
-                Debug::ErrorLog("Serialized SQLSelect for this product listing");
-            }
-        }
-
     }
 
     protected function initItemActions(ActionCollection $act): void
@@ -473,6 +466,11 @@ class ProductsList extends BeanList {
                 }
             });
         }
+
+        //rows can be selected - Delete, the downloads of the selection (also of the whole list: Export / Import)
+        $bulk = $this->enableSelection();
+        $bulk->addAction(new ExportEditCSVAction());
+        $bulk->addAction(new CatalogArchiveAction());
 
     }
 }

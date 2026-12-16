@@ -18,6 +18,8 @@ $store->append(new MenuItem("Attributes", "attributes"));
 $store->append(new MenuItem("Options", "options"));
 $store->append(new MenuItem("Products", "products"));
 $store->append(new MenuItem("Promotions", "promos"));
+//the product feeds of the shopping channels (Google Merchant Center, Meta)
+$store->append(new MenuItem("Feeds", "feeds"));
 
 //Orders and Clients: the shop feature adds them after Store (features/shop/templates/modules/admin/menu.php)
 $menu->prepend($store);
