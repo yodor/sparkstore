@@ -5,6 +5,7 @@ include_once("store/utils/ProductPageSettings.php");
 include_once("utils/script/Marketing.php");
 include_once("objects/data/GTMConvParam.php");
 include_once("components/LabelSpan.php");
+include_once("components/TextComponent.php");
 include_once("store/utils/unicr/UniCreditPaymentButton.php");
 include_once("store/utils/tbi/TBICreditPaymentButton.php");
 include_once("store/utils/tbi/TBIFusionPaymentButton.php");
@@ -319,46 +320,60 @@ class DetailsSidePane extends Container
         $this->items()->append($grp);
     }
 
+    /**
+     * The options of the product (Размер, Цвят): a button for each value - one of each is chosen before the cart
+     * (ProductDetailsItem.js getSelectedVariants); a value with photos shows them in the gallery
+     */
     protected function initVariantsGroup() : void
     {
         $grp = new SidePaneGroup();
         $grp->setClassName("variants");
 
-        $list = new NameValueList();
+        $list = new Container(false);
+        $list->setComponentClass("viewport");
         $grp->items()->append($list);
 
-        $variantNames = $this->sellable->getVariantNames();
-
-        foreach ($variantNames as $idx=>$variantName) {
-            $item = new NameValueItem();
-            $item->setClassName("variant");
-            $item->setAttribute("name", $variantName);
-            $item->setNameValue($variantName, "");
-
-            //TODO: listing style
+        foreach ($this->sellable->getVariantNames() as $variantName) {
             $vitem = $this->sellable->getVariant($variantName);
-            if ($vitem instanceof VariantItem) {
-                $parameterList = new Container(false);
-                $parameterList->setComponentClass("list parameters");
-                $item->items()->append($parameterList);
+            if (!($vitem instanceof VariantItem)) continue;
 
-                $parameters = $vitem->getParameters();
-                foreach ($parameters as $pos=>$option_value) {
-                    $value = Spark::AttributeValue($option_value);
-                    $parameter = new Component(false);
-                    $parameter->setComponentClass("parameter");
-                    $parameter->setAttribute("pos", $pos);
-                    $parameter->setAttribute("value", $value);
-                    $parameter->setAttribute("onClick","javascript:selectVariantParameter(this)");
-                    $parameter->setText((string)$option_value);
-                    $parameterList->items()->append($parameter);
-                }
+            $item = new Container(false);
+            $item->setComponentClass("item");
+            $item->addClassName("variant");
+            $item->setAttribute("name", $variantName);
 
+            $heading = new Container(false);
+            $heading->setComponentClass("heading");
+            $name = new TextComponent("", "name");
+            $name->setText($variantName);
+            $heading->items()->append($name);
+            //the chosen value
+            $value = new TextComponent("", "value");
+            $value->setAttribute("aria-live", "polite");
+            $heading->items()->append($value);
+            $item->items()->append($heading);
+
+            $parameterList = new Container(false);
+            $parameterList->setComponentClass("list");
+            $parameterList->addClassName("parameters");
+            $parameterList->setAttribute("role", "group");
+            $parameterList->setAttribute("aria-label", $variantName);
+            foreach ($vitem->getParameters() as $pos => $option_value) {
+                $parameter = new Component(false);
+                $parameter->setTagName("button");
+                $parameter->setComponentClass("parameter");
+                $parameter->setAttribute("type", "button");
+                $parameter->setAttribute("pos", (string)$pos);
+                $parameter->setAttribute("value", (string)$option_value);
+                $parameter->setAttribute("aria-pressed", "false");
+                $parameter->setAttribute("onClick", "selectVariantParameter(this)");
+                $parameter->setText((string)$option_value);
+                $parameterList->items()->append($parameter);
             }
+            $item->items()->append($parameterList);
 
             $list->items()->append($item);
         }
-
 
         $this->items()->append($grp);
     }

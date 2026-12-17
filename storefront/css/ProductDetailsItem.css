@@ -140,51 +140,55 @@ LABEL {
     align-self: center;
 }
 
+/* the options of the product: a button for each value, the chosen one marked (ProductDetailsItem.js) */
 .side_pane .group.variants {
-
     text-align:left;
-
 }
 
 .side_pane .group.variants .viewport {
-    display: block;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9em;
 }
 
-.side_pane .group.variants .viewport .item {
-    display:block;
-    border-bottom: 1px solid #cccccc;
-    padding-bottom: 0.5em;
-    margin-bottom: 0.5em;
+.side_pane .group.variants .item .heading {
+    margin-bottom: 0.4em;
 }
 
-.side_pane .group.variants .viewport .item .name {
-    display:inline-block;
+.side_pane .group.variants .item .name {
+    font-weight: bold;
 }
 
-.side_pane .group.variants .viewport .item .name:after {
-    display:inline-block;
+.side_pane .group.variants .item .name::after {
     content: ":";
-    margin-right:0.5em;
+    margin-right: 0.4em;
 }
 
-.side_pane .group.variants .viewport .item .value {
-    display:inline-block;
+.side_pane .group.variants .item .list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5em;
 }
 
-.side_pane .group.variants .viewport .item .list {
-    display:block;
+.side_pane .group.variants .item .parameter {
+    min-width: 2.75em;
+    padding: 0.45em 0.8em;
+    border: 1px solid #b9b9b9;
+    border-radius: 0.4em;
+    background: var(--theme-background, #ffffff);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
 }
 
-.side_pane .group.variants .viewport .item .parameter {
-    display:inline-block;
-    border:1px solid gray;
-    padding:0.5em;
-    margin:0.5em;
-    cursor:pointer;
+.side_pane .group.variants .item .parameter:hover {
+    border-color: var(--theme-accent-dark);
 }
 
-.side_pane .group.variants .viewport .item .parameter[selected] {
-    border-color:var(--theme-accent-dark);
+.side_pane .group.variants .item .parameter[selected] {
+    border-color: var(--theme-accent-dark);
+    box-shadow: inset 0 0 0 1px var(--theme-accent-dark);
+    font-weight: bold;
 }
 
 .side_pane .group.cart_link {

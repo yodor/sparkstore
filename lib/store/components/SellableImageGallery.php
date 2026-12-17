@@ -71,6 +71,22 @@ class SellableImageGallery extends ImageSlider
             $popup->image()->getStorageItem()->setName($this->sellable->getTitle());
             $popup->image()->setUseSizeAttributes(true);
         }
+
+        //the photos of the variants (a colour): after the photos of the product - choosing the value on the page
+        //shows its photo (ProductDetailsItem.js)
+        foreach ($this->sellable->getVariantNames() as $name) {
+            $variant = $this->sellable->getVariant($name);
+            foreach ($variant->getParameters() as $value) {
+                foreach ($variant->galleryItems($value) as $storageItem) {
+                    $popup = $this->addImage($storageItem, null, $this->sellable->getTitle() . " - $name: $value");
+                    $popup->removeAttribute("title");
+                    $popup->setAttribute("variant-name", $name);
+                    $popup->setAttribute("variant-value", $value);
+                    $popup->image()->getStorageItem()->setName($this->sellable->getTitle());
+                    $popup->image()->setUseSizeAttributes(true);
+                }
+            }
+        }
     }
 
     public function requiredStyle(): array

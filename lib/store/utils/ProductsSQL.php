@@ -132,7 +132,7 @@ class ProductsSQL extends SQLSelect
 
     /**
      * The subqueries of the enabled catalog parts: product_sections (titles), product_attributes (name:value),
-     * product_variants (option:value) - '|' separated
+     * product_variants (option:value - the options of the class, of the product, the main ones) - '|' separated
      * @return void
      */
     protected function parts() : void
@@ -148,7 +148,7 @@ class ProductsSQL extends SQLSelect
         }
 
         if (CatalogParts::Enabled(CatalogParts::VARIANTS)) {
-            $this->alias("(SELECT GROUP_CONCAT(CONCAT(vo.option_name, ':', vo.option_value) ORDER BY vo.prodID, vo.pclsID ASC, vo.parentID ASC, vo.position ASC SEPARATOR '|')
+            $this->alias("(SELECT GROUP_CONCAT(CONCAT(vo.option_name, ':', vo.option_value) ORDER BY (vo.pclsID IS NULL), (vo.prodID IS NULL), vo.parentID ASC, vo.position ASC SEPARATOR '|')
             FROM product_variants pv LEFT JOIN variant_options vo ON vo.voID = pv.voID
             WHERE pv.prodID = p.prodID)", "product_variants");
         }

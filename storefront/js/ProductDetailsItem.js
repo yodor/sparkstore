@@ -28,19 +28,36 @@ function getSelectedVariants()
     return result;
 }
 /**
- *
+ * A value of an option chosen (its button): the one pressed of its option, its name next to the option; a value with
+ * photos shows its photo in the gallery (the photos of the variants carry variant-name / variant-value), a value
+ * without photos of an option that has some - the first photo of the product
  * @param elm {HTMLElement}
  */
 function selectVariantParameter(elm) {
     let list = elm.closest(".list");
     list.querySelectorAll(".parameter").forEach((item) => {
         item.removeAttribute("selected");
+        item.setAttribute("aria-pressed", "false");
     });
 
     let variant = list.closest(".item.variant");
-    variant.querySelector(".value").innerHTML = elm.getAttribute("value");
+    const value = elm.getAttribute("value");
+    variant.querySelector(".value").textContent = value;
 
     elm.setAttribute("selected", "");
+    elm.setAttribute("aria-pressed", "true");
+
+    const name = variant.getAttribute("name");
+    const gallery = document.querySelector(".SellableImageGallery");
+    const viewport = gallery?.querySelector(".viewport");
+    if (!viewport) return;
+    const photos = [...viewport.children];
+    const ofOption = photos.filter((photo) => photo.getAttribute("variant-name") === name);
+    if (ofOption.length < 1) return;
+    const photo = ofOption.find((photo) => photo.getAttribute("variant-value") === value);
+    const index = photo ? photos.indexOf(photo) : 0;
+    //the dot of the photo moves the slider there (ImageSlider)
+    gallery.querySelectorAll(".dots .dot")[index]?.click();
 }
 
 function addToCart(conversionID) {

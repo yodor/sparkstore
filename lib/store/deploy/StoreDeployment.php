@@ -1,5 +1,6 @@
 <?php
 include_once("deploy/SiteDeployment.php");
+include_once("store/deploy/StoreSeed.php");
 
 /**
  * The deployment of a store site - the core site (SiteDeployment) with the store layer: the products module (the
@@ -24,6 +25,8 @@ class StoreDeployment extends SiteDeployment
     {
         parent::__construct();
         $this->sparkstorePath = (string)realpath(__DIR__ . "/../../..");
+        //the catalog of the seed (StoreSeed)
+        SiteManifest::$LayerSeedKeys = StoreSeed::KEYS;
     }
 
     protected function layer() : string
@@ -137,6 +140,7 @@ class StoreDeployment extends SiteDeployment
         foreach ($manifest->features as $feature) {
             if (!in_array($feature, array("shop", "fast_order"), true)) throw new Exception("manifest 'features': shop, fast_order - not '$feature'");
         }
+        StoreSeed::Check($manifest, $this->categoryPaths($manifest));
     }
 
     protected function applyManifest(SiteManifest $manifest) : void
@@ -177,9 +181,26 @@ class StoreDeployment extends SiteDeployment
         parent::seedContent($manifest, $baseDir);
     }
 
-    protected function seedLayerContent(SiteManifest $manifest) : void
+    /**
+     * The category paths of the seed - "Книги", "Книги/Романи"
+     * @return string[]
+     */
+    protected function categoryPaths(SiteManifest $manifest) : array
     {
-        parent::seedLayerContent($manifest);
+        return array_map(fn($item) => implode("/", array_merge($item[1], array($item[0]))), SiteManifest::CategoryList($manifest->seed["categories"] ?? array()));
+    }
+
+    /**
+     * The files of the seed - also the photos of the catalog
+     */
+    protected function seedFiles(SiteManifest $manifest) : array
+    {
+        return array_values(array_unique(array_merge(parent::seedFiles($manifest), StoreSeed::Files($manifest))));
+    }
+
+    protected function seedLayerContent(SiteManifest $manifest, string $baseDir) : void
+    {
+        parent::seedLayerContent($manifest, $baseDir);
         if ($manifest->face !== "store") return;
 
         include_once("store/beans/ProductCategoriesBean.php");
@@ -199,6 +220,10 @@ class StoreDeployment extends SiteDeployment
             $ids[implode("/", array_merge($parents, array($name)))] = $catID;
         }
         $this->seedSay("categories", $added, $present);
+
+        //the catalog: brands, sections, classes, options, products, the photos of the categories
+        $catalog = new StoreSeed($baseDir, $ids, fn(string $what, int $added, int $present) => $this->seedSay($what, $added, $present));
+        $catalog->seed($manifest);
     }
 
     /**
@@ -261,6 +286,7 @@ class StoreDeployment extends SiteDeployment
         foreach (SiteManifest::CategoryList($manifest->seed["categories"] ?? array()) as [$name, $parents]) {
             $this->say(str_repeat("  ", count($parents) + 2) . "category '$name'");
         }
+        foreach (StoreSeed::Summary($manifest) as $line) $this->say("    $line");
     }
 
     protected function routes() : array

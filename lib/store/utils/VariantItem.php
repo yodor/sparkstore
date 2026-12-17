@@ -61,6 +61,15 @@ class VariantItem implements JsonSerializable
         $this->gallery_items[$value][] = $si;
     }
 
+    /**
+     * The photos of the value '$value' (the variant photos of the product)
+     * @return StorageItem[]
+     */
+    public function galleryItems(string $value) : array
+    {
+        return $this->gallery_items[$value] ?? array();
+    }
+
     public function setVariantPrice(string $value, PriceInfo $pinfo)
     {
         $this->prices[$value] = $pinfo;
