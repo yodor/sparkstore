@@ -41,7 +41,9 @@ class SellableProducts extends DBViewBean
         $select->alias("1", $version);
         $sql = $select->getSQL();
 
-        $this->createString = "CREATE VIEW IF NOT EXISTS $table_name AS ($sql)";
+        //SQL SECURITY INVOKER: read with the rights of the connection, not of the account that created it - a dump moved
+        //to another server, or 'localhost' and 127.0.0.1 as two accounts of one user, break a DEFINER view
+        $this->createString = "CREATE SQL SECURITY INVOKER VIEW IF NOT EXISTS $table_name AS ($sql)";
 
         parent::__construct($table_name);
 
@@ -75,7 +77,7 @@ class SellableProducts extends DBViewBean
             return;
         }
         try {
-            static::CreateTable("CREATE OR REPLACE VIEW $table_name AS ($sql)");
+            static::CreateTable("CREATE OR REPLACE SQL SECURITY INVOKER VIEW $table_name AS ($sql)");
             DBTableBean::ForgetColumnTypes($table_name);
             $this->initColumnTypes();
             Debug::ErrorLog("View '$table_name' recreated with the current select");

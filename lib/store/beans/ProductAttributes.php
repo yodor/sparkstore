@@ -10,7 +10,7 @@ class ProductAttributes extends DBViewBean
     {
         ProductAttributes::$ProductAttributes = new ProductAttributesSQL();
 
-        $this->createString = "CREATE VIEW IF NOT EXISTS $table_name AS (".ProductAttributes::$ProductAttributes->getSQL().")";
+        $this->createString = "CREATE SQL SECURITY INVOKER VIEW IF NOT EXISTS $table_name AS (".ProductAttributes::$ProductAttributes->getSQL().")";
 
         parent::__construct($table_name);
 
