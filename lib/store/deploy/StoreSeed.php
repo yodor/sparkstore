@@ -23,7 +23,8 @@ include_once("storage/ImageStorageObject.php");
  *       "variants" => array(                                                       //the values it is sold in
  *           "Размер" => array("S", "M", "L"),                                       //an option of the product, its
  *           "Цвят"   => array("Бял" => array("seed/catalog/tee-bial.webp")),         //class or a main one; a value
- *       ),                                                                         //=> its photos
+ *           "Корица" => array("Твърда" => array("price" => 5.00)),                  //=> its photos, or its photos
+ *       ),                                                                         //and the amount it adds
  *   )),
  */
 class StoreSeed
@@ -62,10 +63,34 @@ class StoreSeed
      */
     public static function Values(array $values) : array
     {
+        return array_map(fn(array $data) => $data["photos"], StoreSeed::ValueData($values));
+    }
+
+    /**
+     * The values of an option list with their photos and the amount they add to the price: value =>
+     * array("photos" => files, "price" => amount). A value is "S", "Бял" => array(files) or
+     * "XXL" => array("price" => 2.00, "photos" => array(files))
+     * @return array<string, array{photos: string[], price: float}>
+     */
+    public static function ValueData(array $values) : array
+    {
         $result = array();
         foreach ($values as $key => $value) {
-            if (is_int($key)) $result[trim((string)$value)] = array();
-            else $result[trim((string)$key)] = array_map("strval", (array)$value);
+            if (is_int($key)) {
+                $result[trim((string)$value)] = array("photos" => array(), "price" => 0.0);
+                continue;
+            }
+            $value = (array)$value;
+            $data = array("photos" => array(), "price" => 0.0);
+            if (array_key_exists("photos", $value) || array_key_exists("price", $value)) {
+                $data["photos"] = array_map("strval", (array)($value["photos"] ?? array()));
+                if (isset($value["price"]) && !is_numeric($value["price"])) throw new Exception("manifest seed value '$key': the price is a number");
+                $data["price"] = round((float)($value["price"] ?? 0), 2);
+            }
+            else {
+                $data["photos"] = array_map("strval", $value);
+            }
+            $result[trim((string)$key)] = $data;
         }
         return $result;
     }
@@ -188,7 +213,10 @@ class StoreSeed
             $lines[] = "class '$class': attributes " . $names($data["attributes"] ?? array()) . (count($options) > 0 ? "; options " . implode(", ", $options) : "");
         }
         foreach ($seed["products"] ?? array() as $product) {
-            $variants = array_map(fn($option, $values) => "$option: " . implode("/", array_keys(StoreSeed::Values((array)$values))), array_keys($product["variants"] ?? array()), $product["variants"] ?? array());
+            $variants = array_map(fn($option, $values) => "$option: " . implode("/", array_map(
+                fn($value, $data) => $value . (($data["price"] != 0.0) ? sprintf(" (%+0.2f)", $data["price"]) : ""),
+                array_keys(StoreSeed::ValueData((array)$values)), StoreSeed::ValueData((array)$values))),
+                array_keys($product["variants"] ?? array()), $product["variants"] ?? array());
             $lines[] = "product '{$product["name"]}' - {$product["category"]}, " . $product["price"] . (isset($product["promo_price"]) ? " (" . $product["promo_price"] . ")" : "")
                 . (count($variants) > 0 ? "; " . implode("; ", $variants) : "");
         }
@@ -314,9 +342,10 @@ class StoreSeed
             $available = $optionIDs((array)($product["options"] ?? array()), array("pclsID" => null, "prodID" => $prodID))
                 + (is_null($class) ? array() : $classOptions[$class]) + $main;
             foreach ((array)($product["variants"] ?? array()) as $option => $list) {
-                foreach (StoreSeed::Values((array)$list) as $value => $files) {
-                    $pvID = $variants->insert(array("prodID" => $prodID, "voID" => $available[$option][$value]));
-                    foreach ($files as $file) {
+                foreach (StoreSeed::ValueData((array)$list) as $value => $data) {
+                    $pvID = $variants->insert(array("prodID" => $prodID, "voID" => $available[$option][$value],
+                                                    "variant_price" => $data["price"]));
+                    foreach ($data["photos"] as $file) {
                         $variantPhotos->insert(array("pvID" => $pvID, "photo" => $this->photo($file)));
                     }
                 }

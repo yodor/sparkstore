@@ -65,17 +65,41 @@
     margin-right:10px;
 }
 
+/* the brand, the name, the swatches - the price at the bottom */
 .ProductListItem .details {
 
-    display: grid;
-    grid-template-rows: 1fr auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.ProductListItem .details .PriceTag {
+    margin-top: auto;
+}
+
+/* the photos of the values (the colours) - a tiny round photo each */
+.ProductListItem .details .swatches {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    padding-top: 0.4em;
+}
+
+.ProductListItem .details .swatches img {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid #d6d6d6;
+    background: #ffffff;
+}
+
+.ProductListItem .details .swatches .more {
+    font-size: 0.85em;
+    color: #6b6b6b;
 }
 
 /* the brand above the name (the setting 'Show the brand in the product lists') */
-.ProductListItem .details:has(> .brand) {
-    grid-template-rows: auto 1fr auto;
-}
-
 .ProductListItem .details .brand {
     text-align: center;
     padding-top: 0.5em;

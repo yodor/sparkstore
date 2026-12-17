@@ -140,6 +140,29 @@
     width:100%;
 }
 
+/* the selects of the filters (CatalogFilters): the name above, the select the width of the panel */
+.panel.filters FORM .InputComponent {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25em;
+    margin-bottom: 0.8em;
+}
+
+.panel.filters FORM .InputLabel .label {
+    font-size: 0.9em;
+    color: #555555;
+}
+
+.panel.filters FORM select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.4em 0.5em;
+    border: 1px solid #cfcfcf;
+    border-radius: 4px;
+    background-color: var(--theme-background);
+    font: inherit;
+}
+
 .panel .Caption .label:after {
     content:"";
 }

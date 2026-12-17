@@ -10,6 +10,7 @@ include_once("store/utils/url/ProductURL.php");
 include_once("utils/url/DataParameter.php");
 
 include_once("store/beans/ProductPhotosBean.php");
+include_once("store/beans/ProductVariantPhotosBean.php");
 
 include_once("store/components/PriceLabel.php");
 include_once("store/components/CurrencyLabel.php");
@@ -22,6 +23,7 @@ class ProductDetails extends Action implements IDataResultConsumer
 
     protected Component $brand;
     protected Component $title;
+    protected Component $swatches;
     protected Container $info;
     protected Container $priceLabel;
 
@@ -44,6 +46,12 @@ class ProductDetails extends Action implements IDataResultConsumer
         $this->title->setText($item->getTitle());
         $this->items()->append($this->title);
 
+        //the photos of the values (the colours): a tiny photo each, the product's own first
+        $this->swatches = new Component(false);
+        $this->swatches->setComponentClass("swatches");
+        $this->swatches->setRenderEnabled(false);
+        $this->items()->append($this->swatches);
+
         //additional info like brand, author, publisher etc. - disabled by default
         $this->info = new Container(false);
         $this->info->setComponentClass("info");
@@ -65,6 +73,23 @@ class ProductDetails extends Action implements IDataResultConsumer
     {
         parent::setData($data);
         $this->title->setText((string)$this->data["product_name"]);
+
+        $this->swatches->setRenderEnabled(false);
+        $variantPhotos = array_filter(explode(",", (string)($this->data["variant_photos"] ?? "")));
+        if (count($variantPhotos) > 0) {
+            $photos = array();
+            if ((int)($this->data["ppID"] ?? 0) > 0) $photos[] = new StorageItem((int)$this->data["ppID"], ProductPhotosBean::class);
+            foreach ($variantPhotos as $pvpID) $photos[] = new StorageItem((int)$pvpID, ProductVariantPhotosBean::class);
+            $max = 5;
+            $html = "";
+            foreach (array_slice($photos, 0, $max) as $si) {
+                $html .= "<img src='" . Spark::AttributeValue($si->hrefImage(ImageSize::Tiny->value, ImageSize::Tiny->value)->toString())
+                    . "' alt='' loading='lazy' width='22' height='22'>";
+            }
+            if (count($photos) > $max) $html .= "<span class='more'>+" . (count($photos) - $max) . "</span>";
+            $this->swatches->setContents($html);
+            $this->swatches->setRenderEnabled(true);
+        }
 
         $brand = (string)($this->data["brand_name"] ?? "");
         $this->brand->setRenderEnabled($brand !== "" && ProductPageSettings::ShowBrand(ProductPageSettings::SHOW_BRAND_LIST));

@@ -192,10 +192,37 @@ class SellableItem extends SparkObject
     {
         return $this->catID;
     }
+    /**
+     * The price of the product - with the amounts the chosen values of its options add (XXL +2.00; the cart, the
+     * order, the fast order); the product page shows the base price and adds them as values are chosen
+     */
     public function getPriceInfo() : PriceInfo
     {
+        $addon = $this->variantsAddon();
+        if ($addon == 0.0) return $this->priceInfo;
+        $old = $this->priceInfo->getOldPrice();
+        return new PriceInfo($this->priceInfo->getSellPrice() + $addon, ($old > 0) ? $old + $addon : $old,
+                             $this->priceInfo->getDiscountPercent());
+    }
 
+    /**
+     * The price without the amounts of the chosen values
+     */
+    public function getBasePriceInfo() : PriceInfo
+    {
         return $this->priceInfo;
+    }
+
+    /**
+     * The sum of the amounts the chosen values of the options add
+     */
+    public function variantsAddon() : float
+    {
+        $addon = 0.0;
+        foreach ($this->variants as $vitem) {
+            if ($vitem instanceof VariantItem) $addon += $vitem->selectedAddon();
+        }
+        return $addon;
     }
 
     public function setPriceInfo(PriceInfo $info): void

@@ -20,7 +20,7 @@ class StoreMailSamples
         $query->exec();
         $row = $query->next();
         $query->free();
-        if (!is_array($row)) throw new Exception(tr("There are no orders yet"));
+        if (!is_array($row)) throw new Exception(tr("There are no orders yet - this mail is shown with the last order of the store: place a test order first"));
         return (int)$row[$orders->key()];
     }
 

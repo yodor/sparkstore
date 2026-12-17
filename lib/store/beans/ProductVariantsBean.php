@@ -34,6 +34,20 @@ class ProductVariantsBean extends DBTableBean
         return $query;
     }
 
+    /**
+     * The photos of the variants of '$prodID' with their option and value - in the order of each variant's gallery
+     */
+    public function queryPhotos(int $prodID) : SelectQuery
+    {
+        $query = $this->query("pvp.pvpID", "vo.option_name", "vo.option_value");
+        $query->stmt->from("product_variant_photos pvp")
+            ->join("product_variants pv")->on("pv.pvID = pvp.pvID")
+            ->join("variant_options vo")->on("vo.voID = pv.voID");
+        $query->stmt->where()->match("pv.prodID", $prodID);
+        $query->stmt->orderList("pvp.pvID, pvp.position");
+        return $query;
+    }
+
     public function queryVariantPhotos(int $prodID, string $option_name, string $option_value) : SelectQuery
     {
         $query = $this->queryProduct($prodID);

@@ -16,6 +16,13 @@ return array(
         $form = new FastOrderProductForm();
         $form->getInput("fullname")->setValue("Ivan Petrov");
         $form->getInput("phone")->setValue("0888 123 456");
-        return new FastOrderAdminMailer($form, SellableItem::Load(StoreMailSamples::FirstProduct()));
+        //an order chooses a value of each option - the preview the first ones
+        $item = SellableItem::Load(StoreMailSamples::FirstProduct());
+        foreach ($item->getVariantNames() as $name) {
+            $variant = $item->getVariant($name);
+            $values = $variant->getParameters();
+            if (count($values) > 0) $variant->setSelected((string)$values[0]);
+        }
+        return new FastOrderAdminMailer($form, $item);
     }),
 );

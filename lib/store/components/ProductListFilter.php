@@ -196,6 +196,14 @@ class ProductListFilter extends FormRenderer implements IRequestProcessor, ISQLS
         $this->select = $select;
     }
 
+    /**
+     * The products of the list without these filters (the category and the section in) - for the choices of the
+     * filters; nothing by default (CatalogFilters fills its selects)
+     */
+    public function setChoicesSelect(SQLSelect $list) : void
+    {
+    }
+
     public function getSQLSelect(): ?SQLSelect
     {
         return $this->select;

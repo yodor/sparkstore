@@ -46,7 +46,7 @@ class SparkStoreConfigForm extends InputForm
 
         //the product page of the catalog - the buttons on until saved off; the order buttons come with the features
         $grp_productPage = new InputGroup("productPage", "Product Page");
-        $grp_productPage->setDescription("The buttons, the stock amount, the brand and a note of the product page. Fast Order and Buy come with the store features of the site.");
+        $grp_productPage->setDescription("The buttons, the stock amount, the brand and a note of the product page, the filters of the lists. Fast Order and Buy come with the store features of the site.");
         $this->addGroup($grp_productPage);
 
         $field = DataInputFactory::Create(InputType::CHECKBOX, ProductPageSettings::BUTTON_QUERY, "Product query button", 0);
@@ -74,6 +74,10 @@ class SparkStoreConfigForm extends InputForm
             $field->setValue(0);
             $this->addInput($field, $grp_productPage);
         }
+
+        $field = DataInputFactory::Create(InputType::CHECKBOX, ProductPageSettings::LIST_FILTERS, "Filters on the product lists (brand, attributes, options)", 0);
+        $field->setValue(1);
+        $this->addInput($field, $grp_productPage);
 
         $field = DataInputFactory::Create(InputType::MCE_TEXTAREA, ProductPageSettings::NOTE, "Note under the buttons (every product page)", 0);
         $this->addInput($field, $grp_productPage);

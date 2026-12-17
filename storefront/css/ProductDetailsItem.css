@@ -202,6 +202,13 @@ LABEL {
     border-color: var(--theme-accent-dark);
 }
 
+/* the amount a value adds to the price (data-addon) */
+.side_pane .group.variants .item .parameter .addon {
+    font-size: 0.85em;
+    color: #6b6b6b;
+    margin-left: 0.25em;
+}
+
 .side_pane .group.variants .item .parameter[selected] {
     border-color: var(--theme-accent-dark);
     box-shadow: inset 0 0 0 1px var(--theme-accent-dark);

@@ -99,10 +99,31 @@ class SellableDataParser
         }
 
         if ($result->isSet("product_variants")) {
-            $variants_text = $result->get("product_variants");
-            $pairs = explode("|", $variants_text);
+            //the amounts and the photos of the values: one query each for the product (not one a value)
+            $addons = array();
+            $photos = array();
+            $prodID = $item->getProductID();
+            if (trim((string)$result->get("product_variants")) !== "") {
+                $query = $this->product_variants->queryProduct($prodID);
+                $query->exec();
+                while ($row = $query->nextResult()) {
+                    $price = (float)$row->get("variant_price");
+                    if ($price != 0.0) $addons[$row->get("option_name") . "\0" . $row->get("option_value")] = $price;
+                }
+                $query->free();
+                $query = $this->product_variants->queryPhotos($prodID);
+                $query->exec();
+                while ($row = $query->nextResult()) {
+                    $photos[$row->get("option_name") . "\0" . $row->get("option_value")][] = (int)$row->get("pvpID");
+                }
+                $query->free();
+            }
+
+            $variants_text = (string)$result->get("product_variants");
+            $pairs = ($variants_text !== "") ? explode("|", $variants_text) : array();
             foreach ($pairs as $pair) {
-                list($name, $value) = explode(":", $pair);
+                if (!str_contains($pair, ":")) continue;
+                list($name, $value) = explode(":", $pair, 2);
                 $name = trim($name);
                 $value = trim($value);
                 $vitem = null;
@@ -113,12 +134,12 @@ class SellableDataParser
                     $vitem = new VariantItem($name);
                 }
                 $vitem->addParameter($value);
-                $query = $this->product_variants->queryVariantPhotos($item->getProductID(), $name, $value);
-                $query->exec();
-                while ($photo = $query->nextResult()) {
+                $key = $name . "\0" . $value;
+                if (isset($addons[$key])) $vitem->setPriceAddon($value, $addons[$key]);
+                foreach ($photos[$key] ?? array() as $pvpID) {
                     $si = new StorageItem();
                     $si->className = "ProductVariantPhotosBean";
-                    $si->id = $photo->get("pvpID");
+                    $si->id = $pvpID;
                     $si->setType(StorageItem::TYPE_IMAGE);
                     $vitem->addGalleryItem($value, $si);
                 }

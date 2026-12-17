@@ -13,6 +13,8 @@ include_once("store/utils/url/ProductSearchURL.php");
 include_once("store/utils/ShoppingList.php");
 include_once("store/components/renderers/items/ProductListItem.php");
 include_once("store/components/ProductListFilter.php");
+include_once("store/components/CatalogFilters.php");
+include_once("store/utils/ProductPageSettings.php");
 include_once("store/forms/ProductListFilterInputForm.php");
 include_once("store/components/TogglePanel.php");
 include_once("components/NestedSetTreeView.php");
@@ -63,7 +65,7 @@ class ProductListContent extends ProductContent
     protected ?KeywordSearch $keyword_search = null;
 
     /**
-     * The attribute filters (the 'Filters' panel) - none by default
+     * The attribute filters (the 'Filters' panel) - CatalogFilters by default
      * @var ProductListFilter|null
      */
     protected ?ProductListFilter $filters = null;
@@ -309,12 +311,14 @@ class ProductListContent extends ProductContent
     }
 
     /**
-     * The attribute filters of the list - a site returns its own (the 'Filters' panel)
+     * The filters of the list (the 'Filters' panel): the brand, the attributes, the options (CatalogFilters) - unless
+     * switched off in Content > Config > Product Page; a site returns its own
      * @return ProductListFilter|null
      */
     protected function createProductFilters() : ?ProductListFilter
     {
-        return null;
+        if (!ProductPageSettings::Get(ProductPageSettings::LIST_FILTERS)) return null;
+        return new CatalogFilters();
     }
 
     /**
@@ -354,6 +358,8 @@ class ProductListContent extends ProductContent
             $filter->processInput();
         }
 
+        //the list without the attribute filters - their choices (setChoicesSelect)
+        $unfiltered = clone $this->select;
         $this->processFilters();
 
         $section_filter = $this->property_filter->get("section");
@@ -400,6 +406,11 @@ class ProductListContent extends ProductContent
         $query = new SelectQuery($products_list, $this->bean->key(), $this->bean->table());
         $query->execLateLookup = true;
         $this->view->setIterator($query);
+
+        if ($this->filters instanceof ProductListFilter) {
+            $choices = ($nodeID > 0) ? $this->product_categories->selectChildNodesWith($unfiltered, $this->bean->table(), $nodeID, []) : $unfiltered;
+            $this->filters->setChoicesSelect($choices);
+        }
 
         //the tree - keep the columns the filters added (having clauses), drop the columns of the list
         $products_tree = clone $this->select;

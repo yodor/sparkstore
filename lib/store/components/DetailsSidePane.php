@@ -378,7 +378,16 @@ class DetailsSidePane extends Container
                 $parameter->setAttribute("value", (string)$option_value);
                 $parameter->setAttribute("aria-pressed", "false");
                 $parameter->setAttribute("onClick", "selectVariantParameter(this)");
-                $parameter->setText((string)$option_value);
+                //a value that adds to the price: its amount next to it, the price follows the choice (ProductDetailsItem.js)
+                $addon = $vitem->priceAddon((string)$option_value);
+                if ($addon != 0.0) {
+                    $parameter->setAttribute("data-addon", sprintf("%0.2f", $addon));
+                    $parameter->setContents(Spark::AttributeValue((string)$option_value) . " <span class='addon'>"
+                        . (($addon > 0) ? "+" : "&minus;") . formatPrice(abs($addon)) . "</span>");
+                }
+                else {
+                    $parameter->setText((string)$option_value);
+                }
                 $parameterList->items()->append($parameter);
             }
             $item->items()->append($parameterList);
@@ -397,6 +406,9 @@ class DetailsSidePane extends Container
 
         $grp = new SidePaneGroup();
         $grp->setClassName("pricing");
+        //the base prices - the amounts of the chosen values are added to them (ProductDetailsItem.js)
+        $grp->setAttribute("data-sell", sprintf("%0.2f", $priceInfo->getSellPrice()));
+        if ($this->sellable->isPromotion()) $grp->setAttribute("data-old", sprintf("%0.2f", $priceInfo->getOldPrice()));
 
         if ($stock_amount>0) {
             $grp->setAttribute("in_stock", $stock_amount);

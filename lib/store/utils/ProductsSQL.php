@@ -151,6 +151,11 @@ class ProductsSQL extends SQLSelect
             $this->alias("(SELECT GROUP_CONCAT(CONCAT(vo.option_name, ':', vo.option_value) ORDER BY (vo.pclsID IS NULL), (vo.prodID IS NULL), vo.parentID ASC, vo.position ASC SEPARATOR '|')
             FROM product_variants pv LEFT JOIN variant_options vo ON vo.voID = pv.voID
             WHERE pv.prodID = p.prodID)", "product_variants");
+            //the first photo of each value with photos (a colour) - the swatches of the list items
+            $this->alias("(SELECT GROUP_CONCAT(pvp.pvpID ORDER BY (vo.pclsID IS NULL), (vo.prodID IS NULL), vo.parentID ASC, vo.position ASC SEPARATOR ',')
+            FROM product_variants pv JOIN variant_options vo ON vo.voID = pv.voID
+            JOIN product_variant_photos pvp ON pvp.pvpID = (SELECT p2.pvpID FROM product_variant_photos p2 WHERE p2.pvID = pv.pvID ORDER BY p2.position ASC, p2.pvpID ASC LIMIT 1)
+            WHERE pv.prodID = p.prodID)", "variant_photos");
         }
     }
 

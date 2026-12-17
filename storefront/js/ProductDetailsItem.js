@@ -47,6 +47,8 @@ function selectVariantParameter(elm) {
     elm.setAttribute("selected", "");
     elm.setAttribute("aria-pressed", "true");
 
+    updateVariantPrice();
+
     const name = variant.getAttribute("name");
     const gallery = document.querySelector(".SellableImageGallery");
     const viewport = gallery?.querySelector(".viewport");
@@ -58,6 +60,25 @@ function selectVariantParameter(elm) {
     const index = photo ? photos.indexOf(photo) : 0;
     //the dot of the photo moves the slider there (ImageSlider)
     gallery.querySelectorAll(".dots .dot")[index]?.click();
+}
+
+/**
+ * The price of the product page with the amounts the chosen values add (data-addon of their buttons) - the base
+ * prices are data-sell / data-old of the pricing group
+ */
+function updateVariantPrice() {
+    const pricing = document.querySelector(".side_pane .group.pricing[data-sell]");
+    if (!pricing) return;
+    let addon = 0;
+    document.querySelectorAll(".group.variants .parameter[selected][data-addon]").forEach((button) => {
+        addon += parseFloat(button.getAttribute("data-addon")) || 0;
+    });
+    const set = (selector, base) => {
+        const amount = pricing.querySelector(selector + " span:last-child");
+        if (amount && !isNaN(base)) amount.textContent = formatPrice(base + addon);
+    };
+    set(".CurrencyLabel.sell", parseFloat(pricing.getAttribute("data-sell")));
+    if (pricing.hasAttribute("data-old")) set(".CurrencyLabel.old", parseFloat(pricing.getAttribute("data-old")));
 }
 
 function addToCart(conversionID) {
