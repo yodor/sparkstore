@@ -224,6 +224,45 @@ class StoreDeployment extends SiteDeployment
         return $url->toString();
     }
 
+    /**
+     * The modules a store manifest can route: those of the store layer (admin, pages, products are routed by it;
+     * checkout and account by the shop feature)
+     */
+    protected function routeModules() : array
+    {
+        $modules = array();
+        foreach (glob($this->sparkstorePath . "/lib/store/templates/modules/*", GLOB_ONLYDIR) as $folder) $modules[] = basename($folder);
+        return array_values(array_unique(array_merge(parent::routeModules(), $modules)));
+    }
+
+    /**
+     * category:<name>/<sub name> - a category of the seed
+     */
+    protected function checkSeedLink(string $link, SiteManifest $manifest) : void
+    {
+        if (!str_starts_with($link, "category:")) {
+            parent::checkSeedLink($link, $manifest);
+            return;
+        }
+        $path = array_map("trim", explode("/", substr($link, 9)));
+        foreach (SiteManifest::CategoryList($manifest->seed["categories"] ?? array()) as [$name, $parents]) {
+            if (array_merge($parents, array($name)) === $path) return;
+        }
+        throw new Exception("seed menu link '$link': no such category in the seed");
+    }
+
+    protected function linkKinds() : string
+    {
+        return "category:<name>/<sub name>, " . parent::linkKinds();
+    }
+
+    protected function sayLayerSeed(SiteManifest $manifest) : void
+    {
+        foreach (SiteManifest::CategoryList($manifest->seed["categories"] ?? array()) as [$name, $parents]) {
+            $this->say(str_repeat("  ", count($parents) + 2) . "category '$name'");
+        }
+    }
+
     protected function routes() : array
     {
         //admin, pages, products: routed by the store layer (sparkstore.php); checkout and account: by the shop feature
