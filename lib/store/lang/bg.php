@@ -132,6 +132,7 @@ return array(
     'New attribute' => 'Нов атрибут',
     'Newest' => 'Най-нови',
     'No class' => 'Без клас',
+    'No brand' => 'Без марка',
     'No courier chosen' => 'Не сте избрали куриер',
     'No delivery address chosen' => 'Не сте избрали адрес за доставка',
     'Note (optional)' => 'Забележка (опционално)',

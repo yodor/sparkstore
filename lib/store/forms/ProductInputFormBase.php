@@ -40,8 +40,11 @@ class ProductInputFormBase extends InputForm
 
         //the inputs of the optional catalog parts (CatalogParts) - brand, sections, class with its attributes
         if (CatalogParts::Enabled(CatalogParts::BRANDS)) {
-            $field = DataInputFactory::Create(InputType::SELECT, "brand_name", tr("Brand"), 1);
+            //a brand is optional - no brand is NULL (the brands foreign key)
+            $field = DataInputFactory::Create(InputType::SELECT, "brand_name", tr("Brand"), 0);
+            $field->getProcessor()->transact_empty_string_as_null = true;
             $rend = $field->getRenderer();
+            $rend->setDefaultOption(tr("No brand"), "");
             $brands = new BrandsBean();
 
             $rend->setIterator($brands->query($brands->key(), "brand_name"));

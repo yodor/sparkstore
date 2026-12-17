@@ -271,7 +271,8 @@
     color:black;
 }
 
-.MenuBar .ItemList .Item.Hover {
+/* the accent line under the items of the bar - not under the items of a sub menu */
+.MenuBar > .ItemList > .Item.Hover {
     border-top:5px solid transparent;
     border-bottom:5px solid var(--theme-accent);
 }
@@ -280,9 +281,34 @@
     font-weight:bold;
 }
 
-.MenuBar .ItemList .Item[active="1"] {
+.MenuBar > .ItemList > .Item[active="1"] {
     border-top:5px solid transparent;
     border-bottom:5px solid var(--theme-accent);
+}
+
+/* a sub menu: a list under its item (MenuBar.js puts it right below the item) */
+.MenuBar:not([open]) .ItemList.Submenu {
+    min-width: 100%;
+    padding: 0.35em 0;
+    border: 1px solid #e0e0e0;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+}
+
+.MenuBar:not([open]) .ItemList.Submenu .Item {
+    justify-content: flex-start;
+    padding: 0.55em 1.2em;
+}
+
+.MenuBar:not([open]) .ItemList.Submenu .Item .Link {
+    font-size: 100%;
+}
+
+.MenuBar:not([open]) .ItemList.Submenu .Item.Hover {
+    background-color: #f4f4f4;
+}
+
+.MenuBar:not([open]) .ItemList.Submenu .Item.Hover .Link {
+    color: var(--theme-accent);
 }
 
 .MenuBar[open] .ItemList .Item {
