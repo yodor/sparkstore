@@ -219,7 +219,8 @@ return array(
             "seo" => array("meta_description" => "Примерен магазин, направен със SparkBox: книги, дрехи и подаръци."),
             "store_config" => array("phone_orders" => "0888 000 000", "email_orders" => "orders@store-demo.saturnosoft.org",
                 "phone_text" => "0888 000 000", "email_text" => "info@store-demo.saturnosoft.org",
-                "address_text" => "София, ул. Примерна 1", "working_hours_text" => "Пн - Пт 9:00 - 18:00"),
+                "address_text" => "София, ул. Примерна 1", "working_hours_text" => "Пн - Пт 9:00 - 18:00",
+                "product_show_brand" => 1, "product_list_show_brand" => 1, "product_show_stock" => 1),
         ),
     ),
 );

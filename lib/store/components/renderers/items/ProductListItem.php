@@ -13,12 +13,14 @@ include_once("store/beans/ProductPhotosBean.php");
 
 include_once("store/components/PriceLabel.php");
 include_once("store/components/CurrencyLabel.php");
+include_once("store/utils/ProductPageSettings.php");
 include_once("utils/IDataResultConsumer.php");
 
 class ProductDetails extends Action implements IDataResultConsumer
 {
     protected ProductListItem $item;
 
+    protected Component $brand;
     protected Component $title;
     protected Container $info;
     protected Container $priceLabel;
@@ -28,6 +30,12 @@ class ProductDetails extends Action implements IDataResultConsumer
         parent::__construct();
         $this->setComponentClass("details");
         $this->item = $item;
+
+        //the brand above the name (Content > Config > Product Page)
+        $this->brand = new Component(false);
+        $this->brand->setComponentClass("brand");
+        $this->brand->setRenderEnabled(false);
+        $this->items()->append($this->brand);
 
         $this->title = new Component(false);
         $this->title->setComponentClass("product_name");
@@ -57,6 +65,10 @@ class ProductDetails extends Action implements IDataResultConsumer
     {
         parent::setData($data);
         $this->title->setText((string)$this->data["product_name"]);
+
+        $brand = (string)($this->data["brand_name"] ?? "");
+        $this->brand->setRenderEnabled($brand !== "" && ProductPageSettings::ShowBrand(ProductPageSettings::SHOW_BRAND_LIST));
+        $this->brand->setText($brand);
 
         $this->priceLabel->setRenderEnabled(true);
         if ($this->data["sell_price"] < 1) {

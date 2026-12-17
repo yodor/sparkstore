@@ -71,6 +71,24 @@
     grid-template-rows: 1fr auto;
 }
 
+/* the brand above the name (the setting 'Show the brand in the product lists') */
+.ProductListItem .details:has(> .brand) {
+    grid-template-rows: auto 1fr auto;
+}
+
+.ProductListItem .details .brand {
+    text-align: center;
+    padding-top: 0.5em;
+    font-size: 0.85em;
+    color: #6b6b6b;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.ProductListItem .details:has(> .brand) .product_name {
+    padding-top: 0.2em;
+}
+
 .ProductListItem .details .product_name {
     white-space: break-spaces;
     display:block;

@@ -179,6 +179,8 @@ class ProductsList extends BeanList {
             "price"=>"Price",
             "promo_price"=>"Promo Price",
             "stock_amount"=>"Stock Amount",
+            "view_counter"=>"Views",
+            "order_counter"=>"Ordered",
             "visible"=>"Visible",
         );
         $this->fields = ProductsList::EnabledFields($this->fields);

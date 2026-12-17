@@ -44,7 +44,10 @@ class ProductsListQuery
             $qry->stmt->columns("p.product_name", "p.visible", "p.price", "p.promo_price", "p.stock_amount",
                                 "p.insert_date", "p.update_date", "p.catID");
             $qry->stmt->alias("(SELECT pp.ppID FROM product_photos pp WHERE pp.prodID = p.prodID ORDER BY pp.position ASC LIMIT 1)", "cover_photo");
-            $qry->stmt->columns("pc.category_name", "pvl.order_counter", "pvl.view_counter");
+            $qry->stmt->columns("pc.category_name");
+            //the views of the product page and the ordered pieces (product_view_log) - 0 before the first view
+            $qry->stmt->alias("COALESCE(pvl.view_counter, 0)", "view_counter");
+            $qry->stmt->alias("COALESCE(pvl.order_counter, 0)", "order_counter");
             //the category with its parents (Books > Fiction > Novels) - shown in the category column
             $qry->stmt->alias("(SELECT GROUP_CONCAT(parent.category_name ORDER BY parent.lft SEPARATOR ' > ')
             FROM product_categories node JOIN product_categories parent ON node.lft BETWEEN parent.lft AND parent.rgt
@@ -60,7 +63,7 @@ class ProductsListQuery
             if ($display) {
                 $qry->stmt->columns("pcls.class_name");
                 $qry->stmt->alias("(SELECT
-            GROUP_CONCAT(CONCAT(a.name,':', cast(pcav.value as char)) ORDER BY a.attrID ASC SEPARATOR '<BR>')
+            GROUP_CONCAT(CONCAT(a.name, ': ', cast(pcav.value as char)) ORDER BY a.attrID ASC SEPARATOR '<BR>')
             FROM product_class_attribute_values pcav
             JOIN product_class_attributes pca ON pca.pcaID = pcav.pcaID
             JOIN attributes a ON a.attrID = pca.attrID
@@ -69,16 +72,18 @@ class ProductsListQuery
         }
 
         if ($display && CatalogParts::Enabled(CatalogParts::VARIANTS)) {
-            $qry->stmt->alias("(SELECT
-            GROUP_CONCAT(label SEPARATOR '<BR>') FROM
-            (SELECT
-                CONCAT(vo.option_name, ':', GROUP_CONCAT(vo.option_value ORDER BY vo.prodID, vo.pclsID ASC, vo.parentID ASC, vo.position ASC SEPARATOR ';')) as label,
-                p1.prodID
+            //per product and option: 'Colour: White, Blue' - the options in the order of the product page (class,
+            //own, main), the values in their order; grouped by product and option (it grouped by the option name only,
+            //of all the products - each list showed the values of every product with that option)
+            $qry->stmt->alias("(SELECT GROUP_CONCAT(t.label ORDER BY t.k1, t.k2, t.k3 SEPARATOR '<BR>') FROM
+            (SELECT pv.prodID,
+                CONCAT(o.option_name, ': ', GROUP_CONCAT(vo.option_value ORDER BY vo.position ASC SEPARATOR ', ')) AS label,
+                (o.pclsID IS NULL) AS k1, (o.prodID IS NULL) AS k2, o.position AS k3
                 FROM product_variants pv
                 JOIN variant_options vo ON vo.voID = pv.voID
-                JOIN products p1 ON p1.prodID = pv.prodID
-            GROUP BY vo.option_name
-            ) AS temp WHERE temp.prodID = p.prodID)", "product_variants");
+                JOIN variant_options o ON o.voID = vo.parentID
+                GROUP BY pv.prodID, o.voID
+            ) AS t WHERE t.prodID = p.prodID)", "product_variants");
         }
 
         if (CatalogParts::Enabled(CatalogParts::SECTIONS)) {

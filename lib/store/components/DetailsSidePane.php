@@ -263,6 +263,17 @@ class DetailsSidePane extends Container
         $item->items()->append($title);
         $grp->items()->append($item);
 
+        //the brand under the title (Content > Config > Product Page)
+        $brand = $this->sellable->getBrandName();
+        if ($brand !== "" && ProductPageSettings::ShowBrand(ProductPageSettings::SHOW_BRAND)) {
+            $item = new LabelSpan();
+            $item->setComponentClass("item brand");
+            $item->label()->setText(tr("Brand"));
+            $item->span()->setComponentClass("value");
+            $item->span()->setText($brand);
+            $grp->items()->append($item);
+        }
+
         $this->items()->append($grp);
     }
 

@@ -1,5 +1,6 @@
 <?php
 include_once("beans/ConfigBean.php");
+include_once("store/utils/CatalogParts.php");
 
 /**
  * The product page settings of the catalog - checkboxes of Content > Config (section store_config, the group
@@ -15,6 +16,9 @@ class ProductPageSettings
     const string BUTTON_NOTIFY = "product_button_notify";
     const string BUTTON_PHONE = "product_button_phone";
     const string SHOW_STOCK = "product_show_stock";
+    //the brand of the product: under the title of the product page / above the name in the product lists (off)
+    const string SHOW_BRAND = "product_show_brand";
+    const string SHOW_BRAND_LIST = "product_list_show_brand";
     //a note under the buttons of every product page (HTML of the editor) - announcements of the store
     const string NOTE = "product_page_note";
 
@@ -27,7 +31,14 @@ class ProductPageSettings
         ProductPageSettings::BUTTON_NOTIFY => true,
         ProductPageSettings::BUTTON_PHONE => true,
         ProductPageSettings::SHOW_STOCK => false,
+        ProductPageSettings::SHOW_BRAND => false,
+        ProductPageSettings::SHOW_BRAND_LIST => false,
     );
+
+    /**
+     * @var array<string, bool> the settings read in this request - a list asks for each of its items
+     */
+    protected static array $read = array();
 
     /**
      * The note of the product pages (HTML) - '' without one. A note never saved here: the old 'delivery_info' text of
@@ -49,6 +60,20 @@ class ProductPageSettings
      * The setting '$key' - its default when never saved
      */
     public static function Get(string $key) : bool
+    {
+        if (isset(ProductPageSettings::$read[$key])) return ProductPageSettings::$read[$key];
+        return ProductPageSettings::$read[$key] = ProductPageSettings::Read($key);
+    }
+
+    /**
+     * The brand shown by the setting '$key' (SHOW_BRAND, SHOW_BRAND_LIST) - never with the brands switched off
+     */
+    public static function ShowBrand(string $key) : bool
+    {
+        return CatalogParts::Enabled(CatalogParts::BRANDS) && ProductPageSettings::Get($key);
+    }
+
+    protected static function Read(string $key) : bool
     {
         $default = ProductPageSettings::DEFAULTS[$key] ?? false;
         $config = ConfigBean::Factory();

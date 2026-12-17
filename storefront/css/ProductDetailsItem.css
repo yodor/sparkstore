@@ -76,6 +76,23 @@ LABEL {
 
 }
 
+/* the brand under the title (the setting 'Show the brand on the product page') */
+.side_pane .group.caption .brand {
+    display: block;
+    margin-top: 0.4em;
+    font-size: 1.1em;
+    color: #6b6b6b;
+}
+
+.side_pane .group.caption .brand .label::after {
+    content: ": ";
+}
+
+.side_pane .group.caption .brand .value {
+    color: var(--theme-text);
+    font-weight: bold;
+}
+
 .side_pane .group.caption .product_name .value {
     font-size: 1.3em;
 
