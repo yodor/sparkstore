@@ -202,6 +202,13 @@ LABEL {
     border-color: var(--theme-accent-dark);
 }
 
+/* a value not in stock with the other chosen values (the stock per combination) - still clickable */
+.side_pane .group.variants .item .parameter[unavailable] {
+    color: #a8a8a8;
+    border-style: dashed;
+    text-decoration: line-through;
+}
+
 /* the amount a value adds to the price (data-addon) */
 .side_pane .group.variants .item .parameter .addon {
     font-size: 0.85em;

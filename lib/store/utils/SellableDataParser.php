@@ -7,6 +7,7 @@ include_once("store/utils/SellableDataParser.php");
 include_once("store/beans/ProductCategoriesBean.php");
 include_once("store/beans/ProductPhotosBean.php");
 include_once("store/beans/ProductVariantsBean.php");
+include_once("store/utils/ProductCombinations.php");
 include_once("store/beans/SellableProducts.php");
 include_once("objects/data/LinkedData.php");
 include_once("store/utils/cart/DeliveryPolicy.php");
@@ -144,6 +145,10 @@ class SellableDataParser
                     $vitem->addGalleryItem($value, $si);
                 }
                 $item->setVariant($vitem);
+            }
+            //the stock per combination (a product with them)
+            if ($item->variantsCount() > 0) {
+                $item->setCombinations(ProductCombinations::Load($prodID));
             }
         }
 

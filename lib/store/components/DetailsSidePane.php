@@ -310,6 +310,9 @@ class DetailsSidePane extends Container
         $item->span()->setComponentClass("value");
         $item->label()->setText(tr("Availability"));
         $item->span()->setText(($stock_amount > 0) ? tr("%s pcs.", $stock_amount) : tr("Out of stock"));
+        //the stock per combination: the pieces of the chosen combination (ProductDetailsItem.js)
+        $item->span()->setAttribute("data-format", tr("%s pcs."));
+        $item->span()->setAttribute("data-none", tr("Out of stock"));
         $grp->items()->append($item);
     }
 
@@ -339,6 +342,16 @@ class DetailsSidePane extends Container
     {
         $grp = new SidePaneGroup();
         $grp->setClassName("variants");
+        //the stock per combination: the values each combination of the chosen options is in stock with
+        //(ProductDetailsItem.js marks the values without stock)
+        $combinations = $this->sellable->getCombinations();
+        if (count($combinations) > 0) {
+            $grp->setAttribute("data-combinations", json_encode(array_values(array_map(
+                fn(array $combination) => array("v" => $combination["values"], "s" => ($combination["stock"] > 0) ? 1 : 0)
+                    //the pieces only when the product page shows the stock amount
+                    + (ProductPageSettings::Get(ProductPageSettings::SHOW_STOCK) ? array("n" => $combination["stock"]) : array()),
+                $combinations)), JSON_UNESCAPED_UNICODE));
+        }
 
         $list = new Container(false);
         $list->setComponentClass("viewport");

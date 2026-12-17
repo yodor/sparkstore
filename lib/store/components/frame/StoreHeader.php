@@ -5,6 +5,7 @@ include_once("components/Marquee.php");
 include_once("components/Video.php");
 include_once("beans/ConfigBean.php");
 include_once("utils/url/URL.php");
+include_once("store/utils/StoreLogo.php");
 
 /**
  * The header of the store frame: the logo (to the home page), the marquee text of the store config, a video
@@ -94,6 +95,8 @@ class StoreHeader extends StoreSection
         $link->setAttribute("title", tr("Home"));
         $link->setURL(new URL($href));
         $link->setComponentClass("logo");
+        //the logo with its version (StoreHeader.css: --store-logo) - a new logo is a new address
+        $link->setAttribute("style", "--store-logo:url('" . StoreLogo::URL()->toString() . "')");
         return $link;
     }
 

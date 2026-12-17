@@ -1,6 +1,7 @@
 <?php
 include_once("objects/SparkObject.php");
 include_once("store/utils/SellableDataParser.php");
+include_once("store/utils/ProductCombinations.php");
 include_once("store/beans/SellableProducts.php");
 include_once("store/utils/ProductsSQL.php");
 include_once("iterators/SelectQuery.php");
@@ -36,6 +37,12 @@ class SellableItem extends SparkObject
 
     //array of VariantItems
     protected array $variants = array();
+
+    /**
+     * The combinations of the values with a stock of their own (ProductCombinations) - empty: the product's stock
+     * @var array<int, array>
+     */
+    protected array $combinations = array();
 
     protected PriceInfo $priceInfo;
 
@@ -383,6 +390,45 @@ class SellableItem extends SparkObject
     public function getVariantNames() : array
     {
         return array_keys($this->variants);
+    }
+
+    /**
+     * @param array<int, array> $combinations ProductCombinations::Load()
+     */
+    public function setCombinations(array $combinations) : void
+    {
+        $this->combinations = $combinations;
+    }
+
+    /**
+     * @return array<int, array> the combinations with a stock of their own - empty without
+     */
+    public function getCombinations() : array
+    {
+        return $this->combinations;
+    }
+
+    /**
+     * The chosen value of each option: option name => value (the options without a choice left out)
+     * @return array<string, string>
+     */
+    public function selectedValues() : array
+    {
+        $result = array();
+        foreach ($this->variants as $name => $vitem) {
+            if (!($vitem instanceof VariantItem) || $vitem->getSelectedIndex() < 0) continue;
+            $result[(string)$name] = $vitem->getSelected();
+        }
+        return $result;
+    }
+
+    /**
+     * The combination of the chosen values - null without combinations or before all its options are chosen
+     */
+    public function selectedCombination() : ?array
+    {
+        if (count($this->combinations) < 1) return null;
+        return ProductCombinations::Find($this->combinations, $this->selectedValues());
     }
 
     public function variantsCount() : int

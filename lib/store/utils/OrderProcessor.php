@@ -1,4 +1,5 @@
 <?php
+include_once("store/utils/ProductCombinations.php");
 // $GLOBALS["DEBUG_OUTPUT"] = 1;
 
 include_once("store/utils/cart/Cart.php");
@@ -167,6 +168,14 @@ class OrderProcessor
                     }
                 }
 
+                //the stock per combination: its code in the order, its pieces off its stock (the product's stock is
+                //their sum - updateCounterStock)
+                $combination = $item->selectedCombination();
+                if (is_array($combination)) {
+                    if ($combination["sku"] !== "") $description .= tr("SKU") . ": " . $combination["sku"] . "//";
+                    if ($this->manage_stock_amount) ProductCombinations::Decrement((int)$combination["pcmID"], $cartEntry->getQuantity());
+                }
+
                 $item_photo = "";
                 try {
                     Debug::ErrorLog("Doing copy of product photos to order ");
@@ -237,19 +246,26 @@ class OrderProcessor
     {
         if ($this->manage_stock_amount) {
             try {
-                $products = new ProductsBean();
-                $old_stock_amount = (int)($products->getByID($prodID, "stock_amount")["stock_amount"] ?? 0);
+                //a product with combinations: its stock is their sum (the pieces are off the combinations already)
+                $synced = ProductCombinations::SyncStock($prodID);
+                if (is_array($synced)) {
+                    [$old_stock_amount, $stock_amount] = $synced;
+                }
+                else {
+                    $products = new ProductsBean();
+                    $old_stock_amount = (int)($products->getByID($prodID, "stock_amount")["stock_amount"] ?? 0);
 
-                //not below zero
-                $update = SQLUpdate::Table("products p");
-                $update->column("p.stock_amount")->set("GREATEST(p.stock_amount - :amount, 0)")->bind(":amount", $amount);
-                $update->where()->match("p.prodID", $prodID);
+                    //not below zero
+                    $update = SQLUpdate::Table("products p");
+                    $update->column("p.stock_amount")->set("GREATEST(p.stock_amount - :amount, 0)")->bind(":amount", $amount);
+                    $update->where()->match("p.prodID", $prodID);
 
-                $query = new DBQuery();
-                $query->exec($update);
+                    $query = new DBQuery();
+                    $query->exec($update);
+                    $stock_amount = max($old_stock_amount - $amount, 0);
+                }
 
                 //sold out by this order - the same stock state handling as a change in the admin product editor
-                $stock_amount = max($old_stock_amount - $amount, 0);
                 $check = new CheckStockState($prodID, "");
                 $check->process($stock_amount, $old_stock_amount);
             }

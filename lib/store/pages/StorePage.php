@@ -1,4 +1,5 @@
 <?php
+include_once("store/utils/StoreLogo.php");
 include_once("store/utils/cart/DeliveryPolicy.php");
 include_once("pages/SparkPage.php");
 
@@ -174,7 +175,7 @@ class StorePage extends SparkPage
         $organization = new LinkedData("Organization");
         $organization->set("name", Spark::Get(Config::SITE_TITLE));
         $organization->set("url", Spark::Get(Config::SITE_URL));
-        $organization->set("logo", rtrim((string)Spark::Get(Config::SITE_URL), "/") . "/images/logo_header.svg");
+        $organization->set("logo", StoreLogo::URL()->fullURL()->toString());
         //a contact point only with a phone (the store config 'phone_orders')
         if ($phone) {
             $contactPoint = new LinkedData("ContactPoint");

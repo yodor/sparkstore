@@ -52,6 +52,11 @@ class OrderProductFormResponder extends JSONFormResponder
                 if (!$vitem->haveParameter($option_value)) throw new Exception("Incorrect variant parameter received");
                 $vitem->setSelected($option_value);
             }
+            //the stock per combination: the chosen one in stock
+            if (count($this->sellable->getCombinations()) > 0) {
+                $combination = $this->sellable->selectedCombination();
+                if (is_null($combination) || $combination["stock"] < 1) throw new Exception(tr("This combination is not in stock"));
+            }
         }
 
         $mailer = new FastOrderAdminMailer($this->form, $this->sellable);

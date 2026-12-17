@@ -1,6 +1,7 @@
 <?php
 include_once("deploy/SiteDeployment.php");
 include_once("storage/ImageStorageObject.php");
+include_once("store/utils/ProductCombinations.php");
 
 /**
  * The catalog of a store manifest's seed - checked (Check) and written into the database once (Seed): what is
@@ -34,7 +35,7 @@ class StoreSeed
 
     const array PRODUCT_KEYS = array("name", "category", "brand", "class", "price", "promo_price", "stock", "sections",
                                      "description", "features", "attributes", "photos", "options", "variants",
-                                     "seo_title", "seo_description");
+                                     "seo_title", "seo_description", "combinations");
 
     /**
      * The photo files of the seed (the deploy copies them with the manifest)
@@ -193,6 +194,20 @@ class StoreSeed
                     foreach ($photos as $file) SiteManifest::CheckSeedFile($file);
                 }
             }
+            //the stock per combination: options of its variants; 'stocks' keyed by the values in that order ("M/Черен")
+            if (isset($product["combinations"])) {
+                $combinations = (array)$product["combinations"];
+                $names = array_map("strval", (array)($combinations["options"] ?? array()));
+                if (count($names) < 1) throw new Exception("manifest seed product '$name': combinations - the options");
+                foreach ($names as $option) {
+                    if (!isset(((array)($product["variants"] ?? array()))[$option])) throw new Exception("manifest seed product '$name': combinations - '$option' is not one of its variants");
+                }
+                foreach ((array)($combinations["stocks"] ?? array()) as $key => $stock) {
+                    if (count(explode("/", (string)$key)) !== count($names) || !is_int($stock) || $stock < 0) {
+                        throw new Exception("manifest seed product '$name': combinations - the stock of '$key' (values of " . implode("/", $names) . " => pieces)");
+                    }
+                }
+            }
         }
     }
 
@@ -218,7 +233,8 @@ class StoreSeed
                 array_keys(StoreSeed::ValueData((array)$values)), StoreSeed::ValueData((array)$values))),
                 array_keys($product["variants"] ?? array()), $product["variants"] ?? array());
             $lines[] = "product '{$product["name"]}' - {$product["category"]}, " . $product["price"] . (isset($product["promo_price"]) ? " (" . $product["promo_price"] . ")" : "")
-                . (count($variants) > 0 ? "; " . implode("; ", $variants) : "");
+                . (count($variants) > 0 ? "; " . implode("; ", $variants) : "")
+                . (isset($product["combinations"]) ? "; stock per " . implode(" + ", (array)$product["combinations"]["options"]) : "");
         }
         return $lines;
     }
@@ -349,6 +365,20 @@ class StoreSeed
                         $variantPhotos->insert(array("pvID" => $pvID, "photo" => $this->photo($file)));
                     }
                 }
+            }
+            //the stock per combination - each the default 'stock', the listed ones their own
+            if (isset($product["combinations"])) {
+                $combinations = (array)$product["combinations"];
+                $names = array_map("strval", (array)$combinations["options"]);
+                ProductCombinations::Generate($prodID, $names);
+                $default = max(0, (int)($combinations["stock"] ?? 0));
+                $stocks = (array)($combinations["stocks"] ?? array());
+                $rows = array();
+                foreach (ProductCombinations::Load($prodID) as $pcmID => $combination) {
+                    $key = implode("/", array_map(fn($option) => $combination["values"][$option] ?? "", $names));
+                    $rows[$pcmID] = array("stock" => (int)($stocks[$key] ?? $default), "sku" => "");
+                }
+                ProductCombinations::Save($prodID, $rows);
             }
         }
         $this->say("products", $added, $present);

@@ -3,6 +3,7 @@ include_once("forms/processors/FormProcessor.php");
 include_once("sql/SQLDelete.php");
 include_once("sql/SQLInsert.php");
 include_once("iterators/SelectQuery.php");
+include_once("sql/SQLSelect.php");
 
 /**
  * Loads and stores the posted variant options of one product (table product_variants)
@@ -58,16 +59,31 @@ class ProductVariantsProcessor extends FormProcessor
 
                 $db->query($delete)->free();
 
-                $insert = SQLInsert::Table("product_variants");
-                $col_prodID = $insert->columnArray("prodID");
-                $col_voID = $insert->columnArray("voID");
+                //only the values the product is not sold in yet - the others keep their row (pvID: its photos, its
+                //price; inserting them again failed on the unique prodID + voID)
+                $existing = array();
+                $select = new SQLSelect();
+                $select->from("product_variants");
+                $select->columns("voID");
+                $select->where()->match("prodID", $this->prodID);
+                $query = new SelectQuery($select, "voID");
+                $query->exec();
+                while ($row = $query->next()) $existing[(int)$row["voID"]] = true;
+                $query->free();
 
-                foreach ($posted_voIDs as $idx=>$voID) {
-                    $col_prodID->addValue($this->prodID);
-                    $col_voID->addValue($voID);
+                $new = array_filter($posted_voIDs, fn($voID) => !isset($existing[(int)$voID]));
+                if (count($new) > 0) {
+                    $insert = SQLInsert::Table("product_variants");
+                    $col_prodID = $insert->columnArray("prodID");
+                    $col_voID = $insert->columnArray("voID");
+
+                    foreach ($new as $voID) {
+                        $col_prodID->addValue($this->prodID);
+                        $col_voID->addValue($voID);
+                    }
+
+                    $db->query($insert)->free();
                 }
-
-                $db->query($insert)->free();
 
             }
             else {

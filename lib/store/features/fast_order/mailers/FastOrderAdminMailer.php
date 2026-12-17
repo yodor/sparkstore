@@ -71,6 +71,9 @@ class FastOrderAdminMailer extends Mailer
                 $vitem = $item->getVariant($option_name);
                 $options[(string)$vitem->getName()] = (string)$vitem->getSelected();
             }
+            //the code of the chosen combination (the stock per combination)
+            $combination = $item->selectedCombination();
+            if (is_array($combination) && $combination["sku"] !== "") $options[tr("SKU")] = $combination["sku"];
         }
 
         $productURL = new ProductURL();

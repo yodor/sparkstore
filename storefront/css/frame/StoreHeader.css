@@ -24,7 +24,8 @@
 
     height:90px;
 
-    background-image:url("../../../logo");
+    /* the versioned address from the page (StoreHeader::Logo), else the plain one */
+    background-image:var(--store-logo, url("../../../logo"));
     background-repeat:no-repeat;
     background-position:center center;
     background-size: cover;

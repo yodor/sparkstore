@@ -267,4 +267,48 @@ body[path="/store/products"] .actions .Action[action="ExportImport"] {
     font-size: 0.9em;
 }
 
+/* the variants of a product: the amounts form and the stock per combination (ProductVariantsList) */
+.ProductVariants .VariantPricesForm,
+.ProductVariants .Combinations {
+    margin-top: 1.5em;
+    max-width: 52em;
+}
+
+.ProductVariants input.variant_price {
+    width: 7em;
+}
+
+.ProductVariants .Combinations h3 {
+    margin: 0 0 0.3em 0;
+}
+
+.ProductVariants .Combinations form.options label {
+    margin-right: 1em;
+    white-space: nowrap;
+}
+
+.ProductVariants .Combinations table {
+    border-collapse: collapse;
+    margin: 1em 0;
+}
+
+.ProductVariants .Combinations th,
+.ProductVariants .Combinations td {
+    border: 1px solid #d0d0d0;
+    padding: 0.3em 0.6em;
+    text-align: left;
+}
+
+.ProductVariants .Combinations td input[type=number] {
+    width: 6em;
+}
+
+.ProductVariants .Combinations tr.none td:first-child {
+    color: #a0a0a0;
+}
+
+.ProductVariants .Combinations tfoot td {
+    font-weight: bold;
+}
+
 }

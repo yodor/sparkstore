@@ -15,6 +15,7 @@ include_once("store/beans/ProductClassAttributeValuesBean.php");
 include_once("store/beans/ProductCategoriesBean.php");
 include_once("store/beans/ProductFeaturesBean.php");
 include_once("store/beans/ProductPhotosBean.php");
+include_once("store/utils/ProductCombinations.php");
 
 include_once("store/input/renderers/ClassAttributeField.php");
 include_once("input/validators/NumericValidator.php");
@@ -170,6 +171,13 @@ class ProductInputFormBase extends InputForm
     public function loadBeanData($editID, DBTableBean $bean): array
     {
         $result = parent::loadBeanData($editID, $bean);
+        //a product with the stock per combination: its stock is their sum - set in Variants
+        if (CatalogParts::Enabled(CatalogParts::VARIANTS) && ProductCombinations::Has((int)$editID)) {
+            $input = $this->getInput("stock_amount");
+            $input->getRenderer()->input()?->setAttribute("readonly", "");
+            $input->getRenderer()->input()?->setAttribute("title", tr("The sum of the stock of the combinations - Variants"));
+            $input->setLabel(tr("Stock Amount") . " (" . tr("the sum of the combinations") . ")");
+        }
         if (!$this->haveInput("value")) return $result;
         $renderer = $this->getInput("value")->getRenderer();
         if ($renderer instanceof ClassAttributeField) {

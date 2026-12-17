@@ -3,11 +3,11 @@ include_once("templates/content/BeanList.php");
 include_once("store/beans/ProductVariantsBean.php");
 include_once("store/forms/ProductVariantsInputForm.php");
 include_once("store/forms/processors/ProductVariantsProcessor.php");
-include_once("store/responders/json/VariantPriceFormResponder.php");
 include_once("forms/renderers/FormRenderer.php");
 include_once("components/TextComponent.php");
 include_once("components/renderers/cells/ClosureCell.php");
 include_once("pages/SparkPage.php");
+include_once("store/utils/ProductCombinations.php");
 
 /**
  * Variants of the product from Template::Condition() (ProductsBean):
@@ -42,9 +42,6 @@ class ProductVariantsList extends BeanList
 
         $this->form = new ProductVariantsInputForm($this->prodID);
         $this->processor = new ProductVariantsProcessor($this->prodID);
-
-        //variant price dialog
-        new VariantPriceFormResponder($this->prodID);
     }
 
     public function processInput(): void
@@ -58,10 +55,51 @@ class ProductVariantsList extends BeanList
             exit;
         }
 
+        //the stock per combination (the form 'Combinations')
+        if (($_SERVER["REQUEST_METHOD"] ?? "") === "POST" && isset($_POST["combinations"])) {
+            $this->processCombinations();
+            header("Location: " . SparkPage::Instance()->currentURL()->toString());
+            exit;
+        }
+
+        //the combinations made of the options before the change of the values: made again (a new value gets its
+        //combinations, a removed one loses them; the stock of the others stays)
+        $combinationOptions = ProductCombinations::OptionNames(ProductCombinations::Load($this->prodID));
+
         $this->processor->loadFormData($this->form);
         $this->processor->process($this->form);
+        if ($this->processor->getStatus() == IFormProcessor::STATUS_OK && count($combinationOptions) > 0) {
+            ProductCombinations::Generate($this->prodID, $combinationOptions);
+        }
         if ($this->processor->getMessage()) {
             Session::SetAlert($this->processor->getMessage());
+        }
+    }
+
+    /**
+     * The form of the combinations: make them of the chosen options, save their stock and codes, remove them
+     */
+    protected function processCombinations() : void
+    {
+        try {
+            $action = (string)$_POST["combinations"];
+            if ($action === "generate") {
+                $names = array_map("strval", (array)($_POST["combination_options"] ?? array()));
+                if (count($names) < 1) throw new Exception(tr("Choose the options of the combinations"));
+                $count = ProductCombinations::Generate($this->prodID, $names);
+                Session::SetAlert(tr("Combinations: %s", (string)$count));
+            }
+            else if ($action === "save") {
+                ProductCombinations::Save($this->prodID, (array)($_POST["combination"] ?? array()));
+                Session::SetAlert(tr("The stock is saved"));
+            }
+            else if ($action === "clear") {
+                ProductCombinations::Clear($this->prodID);
+                Session::SetAlert(tr("The combinations are removed - the stock is the product's"));
+            }
+        }
+        catch (Exception $e) {
+            Session::SetAlert($e->getMessage());
         }
     }
 
@@ -94,6 +132,8 @@ class ProductVariantsList extends BeanList
             . "<button type='submit' class='ColorButton'>" . Spark::AttributeValue(tr("Save the prices")) . "</button>");
         $this->container->items()->append($prices);
 
+        $this->container->items()->append($this->combinationsComponent());
+
         $this->cmp = $this->container;
     }
 
@@ -101,6 +141,58 @@ class ProductVariantsList extends BeanList
     {
         if ($this->table instanceof TableView) return $this->table;
         return parent::tableView();
+    }
+
+    /**
+     * The stock per combination: the options to combine, then a row for each combination - its stock and code
+     */
+    protected function combinationsComponent() : Component
+    {
+        $e = fn(string $text) : string => Spark::AttributeValue($text);
+        $options = ProductCombinations::Options($this->prodID);
+        $combinations = ProductCombinations::Load($this->prodID, $options);
+        $chosen = ProductCombinations::OptionNames($combinations);
+
+        $html = "<h3>" . $e(tr("Stock per combination")) . "</h3>"
+            . "<p class='help'>" . $e(tr("For clothes: each size and colour with its own stock. Choose the options to combine - the product's stock becomes the sum of the combinations, the product page shows the ones not in stock, the cart takes only a combination in stock.")) . "</p>";
+
+        $checks = "";
+        foreach ($options as $name => $values) {
+            if (count($values) < 1) continue;
+            $checks .= "<label><input type='checkbox' name='combination_options[]' value='" . $e($name) . "'"
+                . (in_array($name, $chosen, true) ? " checked" : "") . "> " . $e($name) . " (" . count($values) . ")</label> ";
+        }
+        if ($checks === "") {
+            $html .= "<p>" . $e(tr("Choose the values of the options first")) . "</p>";
+        }
+        else {
+            $html .= "<form method='post' class='options'>" . $checks
+                . "<button type='submit' class='ColorButton' name='combinations' value='generate'>"
+                . $e(count($combinations) > 0 ? tr("Make the combinations again") : tr("Make the combinations")) . "</button>"
+                . (count($combinations) > 0 ? " <button type='submit' class='ColorButton' name='combinations' value='clear'"
+                    . " onclick=\"return confirm(" . $e(Spark::ScriptValue(tr("Remove the combinations? The stock becomes the product's own."))) . ")\">"
+                    . $e(tr("Remove the combinations")) . "</button>" : "")
+                . "</form>";
+        }
+
+        if (count($combinations) > 0) {
+            $rows = "";
+            foreach ($combinations as $pcmID => $combination) {
+                $rows .= "<tr" . (($combination["stock"] < 1) ? " class='none'" : "") . "><td>" . $e($combination["label"]) . "</td>"
+                    . "<td><input type='number' min='0' step='1' name='combination[$pcmID][stock]' value='" . (int)$combination["stock"] . "'></td>"
+                    . "<td><input type='text' maxlength='64' name='combination[$pcmID][sku]' value='" . $e($combination["sku"]) . "'></td></tr>";
+            }
+            $total = array_sum(array_map(fn(array $combination) => $combination["stock"], $combinations));
+            $html .= "<form method='post' class='stock'><table><thead><tr><th>" . $e(tr("Combination")) . "</th><th>" . $e(tr("Stock Amount"))
+                . "</th><th>" . $e(tr("Code (SKU / barcode)")) . "</th></tr></thead><tbody>" . $rows . "</tbody>"
+                . "<tfoot><tr><td>" . $e(tr("Total")) . "</td><td>" . $total . "</td><td></td></tr></tfoot></table>"
+                . "<button type='submit' class='ColorButton' name='combinations' value='save'>" . $e(tr("Save the stock")) . "</button></form>";
+        }
+
+        $cmp = new TextComponent("", "Combinations");
+        $cmp->setTagName("div");
+        $cmp->setContents($html);
+        return $cmp;
     }
 
     /**

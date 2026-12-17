@@ -1,4 +1,5 @@
 <?php
+include_once("store/utils/ProductCombinations.php");
 include_once("store/objects/data/GTMItems.php");
 include_once("objects/data/GTMQueue.php");
 include_once("store/features/shop/templates/modules/checkout/content/CheckoutContent.php");
@@ -80,6 +81,10 @@ class CheckoutCart extends CheckoutContent
                     }
                     break;
                 case "increment":
+                    if ($cart->contains($hash)) {
+                        $entry = $cart->get($hash);
+                        $this->checkCombination($entry->getItem(), $entry->getQuantity() + 1);
+                    }
                     $cart->increment($hash);
                     break;
                 case "decrement":
@@ -129,7 +134,12 @@ class CheckoutCart extends CheckoutContent
                 }
             }
 
-            $cart->addItem(new CartEntry($sellable));
+            //the stock per combination: the chosen one, with what the cart has of it already
+            $entry = new CartEntry($sellable);
+            $inCart = $cart->contains($sellable->hash()) ? $cart->get($sellable->hash())->getQuantity() : 0;
+            $this->checkCombination($sellable, $inCart + 1);
+
+            $cart->addItem($entry);
             //GA4 add_to_cart - on the cart page after the redirect
             GTMQueue::Queue(GTMItems::Event("add_to_cart", array(GTMItems::Item($sellable)), $sellable->getPriceInfo()->getSellPrice()));
         }
@@ -139,6 +149,19 @@ class CheckoutCart extends CheckoutContent
             header("Location: " . (new ProductListURL())->toString());
             exit;
         }
+    }
+
+    /**
+     * A product with the stock per combination: the chosen values are a combination with '$quantity' pieces in
+     * stock (read now - the cart keeps the product as it was added)
+     * @throws Exception
+     */
+    protected function checkCombination(SellableItem $item, int $quantity) : void
+    {
+        if (count($item->getCombinations()) < 1) return;
+        $combination = ProductCombinations::Find(ProductCombinations::Load($item->getProductID()), $item->selectedValues());
+        if (is_null($combination) || $combination["stock"] < 1) throw new Exception(tr("This combination is not in stock"));
+        if ($combination["stock"] < $quantity) throw new Exception(tr("Not enough stock amount"));
     }
 
     protected function getContentTitle() : string

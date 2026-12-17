@@ -83,7 +83,7 @@ class ProductDetailsItem extends Container implements IHeadContents
         $this->setTagName("section");
 
         //the texts of ProductDetailsItem.js
-        SparkPage::Instance()->head()->addTexts("Select an option for %s", "Notify me when in stock", "Query", "Fast order");
+        SparkPage::Instance()->head()->addTexts("Select an option for %s", "Notify me when in stock", "Query", "Fast order", "This combination is not in stock");
 
         $this->sellable = $item;
 

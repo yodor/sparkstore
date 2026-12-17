@@ -25,8 +25,78 @@ function getSelectedVariants()
         })
     });
 
+    //the stock per combination: the chosen one has to be in stock
+    const combination = findCombination(result);
+    if (combination && !combination.s) {
+        throw new Error(tr("This combination is not in stock"));
+    }
+
     return result;
 }
+
+/**
+ * The combinations of the product with a stock of their own (data-combinations of the variants group):
+ * array of {v: {option name: value}, s: 1 in stock / 0}
+ * @returns {Array}
+ */
+function productCombinations() {
+    const group = document.querySelector(".group.variants[data-combinations]");
+    if (!group) return [];
+    try {
+        return JSON.parse(group.getAttribute("data-combinations")) || [];
+    }
+    catch (e) {
+        return [];
+    }
+}
+
+/**
+ * The combination of the chosen values '$selected' (option name => value) - null when none
+ */
+function findCombination(selected) {
+    return productCombinations().find((combination) =>
+        Object.entries(combination.v).every(([name, value]) => selected[name] === value)) || null;
+}
+
+/**
+ * The values of the options with combinations that are in stock with the other chosen values: the others marked
+ * 'unavailable' (shown crossed, still clickable - the choice of another option may make them available)
+ */
+function markCombinationStock() {
+    const combinations = productCombinations();
+    if (combinations.length < 1) return;
+    const names = Object.keys(combinations[0].v);
+    const selected = {};
+    document.querySelectorAll(".group.variants .item.variant").forEach((variant) => {
+        const button = variant.querySelector(".parameter[selected]");
+        if (button) selected[variant.getAttribute("name")] = button.getAttribute("value");
+    });
+    document.querySelectorAll(".group.variants .item.variant").forEach((variant) => {
+        const name = variant.getAttribute("name");
+        if (!names.includes(name)) return;
+        variant.querySelectorAll(".parameter").forEach((button) => {
+            const value = button.getAttribute("value");
+            const available = combinations.some((combination) => combination.s && combination.v[name] === value
+                && names.every((other) => other === name || selected[other] === undefined || combination.v[other] === selected[other]));
+            button.toggleAttribute("unavailable", !available);
+        });
+    });
+
+    //the pieces of the chosen combination (when the page shows the stock amount), else the product's
+    const stock = document.querySelector(".group.stock_amount .value[data-format]");
+    if (!stock) return;
+    if (!stock.hasAttribute("data-text")) stock.setAttribute("data-text", stock.textContent);
+    const combination = findCombination(selected);
+    if (combination && combination.n !== undefined) {
+        stock.textContent = (combination.n > 0) ? stock.getAttribute("data-format").replace("%s", combination.n) : stock.getAttribute("data-none");
+    }
+    else {
+        stock.textContent = stock.getAttribute("data-text");
+    }
+}
+
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", markCombinationStock);
+else markCombinationStock();
 /**
  * A value of an option chosen (its button): the one pressed of its option, its name next to the option; a value with
  * photos shows its photo in the gallery (the photos of the variants carry variant-name / variant-value), a value
@@ -48,6 +118,7 @@ function selectVariantParameter(elm) {
     elm.setAttribute("aria-pressed", "true");
 
     updateVariantPrice();
+    markCombinationStock();
 
     const name = variant.getAttribute("name");
     const gallery = document.querySelector(".SellableImageGallery");
