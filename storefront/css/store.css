@@ -80,6 +80,18 @@ H2 A {
        site with its own footer sets its height */
     --store-footer-height: 3.25em;
 
+    /* the width of the page: the header, the menu, the content and the footer are centred in it - 1200px by default;
+       '100%' the whole window (full width). --store-page-gutter: the space kept on both sides when the window is
+       narrower (or with full width) */
+    --store-page-width: 1200px;
+    --store-page-gutter: 0px;
+
+    /* the product grids: an item is at least this wide - as many columns as fit (the lists: 3 in 1200px with the
+       side column, more with full width; the tapes of the home page: 4 in 1200px) */
+    --store-product-min-width: 208px;
+    --store-tape-min-width: 230px;
+    --store-tape-max-width: 320px;
+
     --spark-button-border-radius: 2em;
     --spark-button-text-transform: uppercase;
     --spark-button-text-color: white;
@@ -132,7 +144,8 @@ SPAN.label:after {
     /*grid-column-start: 1;*/
     /*grid-column-end: 3;*/
 
-    grid-template-columns: auto 1200px auto;
+    /* the page in the middle (--store-page-width), the sides share the rest */
+    grid-template-columns: minmax(var(--store-page-gutter), 1fr) minmax(0, min(var(--store-page-width), 100% - 2 * var(--store-page-gutter))) minmax(var(--store-page-gutter), 1fr);
 }
 
 .ProductsTape {
@@ -145,9 +158,18 @@ SPAN.label:after {
     list-style-type:none;
     padding:0;
     margin:0;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, calc(100cqw)));
+    /* as many in a row as fit, at least --store-tape-min-width each, at most --store-tape-max-width - a short tape
+       stays in the middle of a wide page */
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: 1em;
+}
+
+.ProductsTape UL > * {
+    flex: 1 1 var(--store-tape-min-width);
+    min-width: 0;
+    max-width: var(--store-tape-max-width);
 }
 
 .home .ProductsTape {
@@ -194,8 +216,7 @@ A.Caption:active {
     grid-column-end:2;
 
 
-    max-width:1200px;
-    /*width:1200px;*/
+    max-width: 100%;
     white-space:normal;
     box-sizing:border-box;
     border-spacing:0;
@@ -834,9 +855,6 @@ body.mce_browser .FormRenderer .SubmitLine .Buttons {
         width:100%;
     }
 
-    .section {
-        grid-template-columns: auto 100% auto;
-    }
 }
 
 /*logo space + marque*/
@@ -851,9 +869,18 @@ body.mce_browser .FormRenderer .SubmitLine .Buttons {
 
 /*products tape, category navigation*/
 
+@media screen and (max-width: 900px) {
+    /* four in a row on tablets */
+    :root {
+        --store-tape-min-width: 160px;
+    }
+}
+
 @media screen and (max-width: 640px) {
-    .ProductsTape UL {
-        grid-template-columns: repeat(2, minmax(0, calc(100cqw)));
+    /* two in a row on phones */
+    :root {
+        --store-tape-min-width: 140px;
+        --store-tape-max-width: 100%;
     }
 }
 

@@ -68,6 +68,23 @@ The admin product editor is the store's `ProductInputForm` (with the catalog par
 its `store.products` path file with an observer (mobilevrati: the brand labelled 'Partner', a buy price input).
 Ctrl+S / Cmd+S saves the editor.
 
+## The page width and the product grids
+
+The store CSS (`storefront/css/store.css`, `:root`) has the sizes a site changes in its own CSS - no store CSS edited:
+
+```css
+:root {
+    --store-page-width: 1200px;        /* the page in the middle; 100% - the whole window (full width) */
+    --store-page-gutter: 0px;          /* the space on both sides when the window is narrower, or with full width */
+    --store-product-min-width: 208px;  /* the product lists: as many columns as fit (3 in 1200px with the side column) */
+    --store-tape-min-width: 230px;     /* the product tapes (the home sections, 'more products'): 4 in a row in 1200px */
+    --store-tape-max-width: 320px;     /* a short tape stays in the middle of a wide page */
+}
+```
+
+A full width store: `:root { --store-page-width: 100%; --store-page-gutter: 1em; }` - the lists show more columns, the
+tapes stay centred. The phones keep two products in a row (the lists below 570px, the tapes below 640px).
+
 ## The products view and promotions
 
 The storefront reads the products from the view `sellable_products` (`SellableProducts`), built from `ProductsSQL`
