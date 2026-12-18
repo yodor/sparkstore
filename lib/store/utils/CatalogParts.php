@@ -13,7 +13,7 @@
  *  - brands:   Store > Brands; the Brand column, filter and search; the brand input of the editor
  *  - sections: Store > Sections (and their banners); the Sections column, filter, search and row action; the
  *              section checkboxes of the editor
- *  - classes:  Store > Classes and Attributes; the Class and Attributes columns, the class filter and search; the
+ *  - classes:  Store > Classes (with the attributes); the Class and Attributes columns, the class filter and search; the
  *              class and its attribute values in the editor
  *  - variants: Store > Options; the products' Options and Variants (and the variant gallery); the Variants column
  *

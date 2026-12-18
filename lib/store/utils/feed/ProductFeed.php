@@ -28,7 +28,7 @@ include_once("iterators/SelectQuery.php");
  * A product with a stock per combination (ProductCombinations - the variants page) is one item per combination: the
  * id '<prodID>-<the voIDs of the values>', item_group_id the product, the values in the title, the price with the
  * amounts they add, the stock of the combination, the photo of a value first, the colour / size / material /
- * pattern of the options named so (VARIANT_ATTRIBUTES), the link with the values chosen (?o_<option>=<value>, the
+ * pattern of the options named so ($VariantAttributes), the link with the values chosen (?o_<option>=<value>, the
  * product page picks them). A product with values but no combinations stays one item.
  */
 class ProductFeed
