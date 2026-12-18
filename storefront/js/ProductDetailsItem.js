@@ -95,8 +95,30 @@ function markCombinationStock() {
     }
 }
 
-if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", markCombinationStock);
-else markCombinationStock();
+/**
+ * The values chosen by the address - ?o_<option>=<value> (spaces of the name as '_', the parameters of the list
+ * filters and of the feed items of the combinations): each pressed as if clicked
+ */
+function selectVariantsFromAddress() {
+    const params = new URL(window.location).searchParams;
+    document.querySelectorAll(".group.variants .item.variant").forEach((variant) => {
+        const name = variant.getAttribute("name") || "";
+        const value = params.get("o_" + name.replace(/ /g, "_"));
+        if (value === null) return;
+        const button = Array.from(variant.querySelectorAll(".parameter")).find((item) => item.getAttribute("value") === value);
+        if (button) selectVariantParameter(button);
+    });
+}
+
+function initVariants() {
+    selectVariantsFromAddress();
+    markCombinationStock();
+    //the gallery starts on the page load (ImageSlider) - the photo of a chosen value then
+    if (document.readyState !== "complete") window.addEventListener("load", selectVariantsFromAddress, {once: true});
+}
+
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initVariants);
+else initVariants();
 /**
  * A value of an option chosen (its button): the one pressed of its option, its name next to the option; a value with
  * photos shows its photo in the gallery (the photos of the variants carry variant-name / variant-value), a value

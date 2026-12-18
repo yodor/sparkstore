@@ -5,7 +5,7 @@ include_once("store/utils/ProductPageSettings.php");
 include_once("store/utils/CatalogParts.php");
 
 /**
- * Content > Config > Base (section store_config) - in tabs (content.config.base.php, FormRenderer::setGroupTabs):
+ * Content > Config (section store_config) - in tabs (content.config.php, FormRenderer::setGroupTabs):
  * the store, orders and stock, the product page, the product lists, the footer, the credit modules. One Save sends
  * them all. The settings are keyed by the input names - the groups only arrange them.
  */

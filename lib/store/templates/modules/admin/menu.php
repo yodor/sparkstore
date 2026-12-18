@@ -28,8 +28,8 @@ $menu->prepend($store);
 //store configuration under Content
 foreach ($menu->toArray() as $item) {
     if ($item instanceof MenuItem && strcmp($item->getHref(), "content") === 0) {
+        //the store settings in tabs (the former Config > Base)
         $config = new MenuItem("Config", "config");
-        $config->append(new MenuItem("Base", "base", "list"));
         $item->prepend($config);
         $item->append(new MenuItem("Photo Gallery", "photogallery"));
         $item->append(new MenuItem("Logo", "logo"));
