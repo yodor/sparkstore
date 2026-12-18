@@ -15,8 +15,8 @@
 
 .StoreIcons .slot {
     display:inline-block;
-    width:var(--store-icon-size, 36px);
-    height:var(--store-icon-size, 36px);
+    width:var(--store-icon-size, 2.25rem);
+    height:var(--store-icon-size, 2.25rem);
     background-position:center center;
     background-repeat:no-repeat;
     background-size:var(--store-icon-image-size, cover);

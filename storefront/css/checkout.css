@@ -37,8 +37,8 @@
 
     gap:0.5em;
 
-    max-width:230px;
-    width:230px;
+    max-width:14.375rem;
+    width:14.375rem;
 
     padding:0.5em;
 
@@ -146,8 +146,8 @@
 .CheckoutPage.complete .base .tick_mark {
     -webkit-mask-image:url("../images/tick.svg");
     mask-image:url("../images/tick.svg");
-    width: 256px;
-    height:256px;
+    width: 16rem;
+    height:16rem;
     -webkit-mask-repeat:no-repeat;
     mask-repeat:no-repeat;
     -webkit-mask-position:center center;
@@ -199,7 +199,7 @@
 
 .CheckoutPage.delivery_courier .OfficeLocator {
     width:100%;
-    max-width:640px;
+    max-width:40rem;
     height:auto;
     aspect-ratio: 3/4;
     margin-top:2em;

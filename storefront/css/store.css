@@ -2,7 +2,7 @@
 
 body {
 
-    font-size:16px;
+    font-size:1rem;
 
 }
 
@@ -80,17 +80,19 @@ H2 A {
        site with its own footer sets its height */
     --store-footer-height: 3.25em;
 
-    /* the width of the page: the header, the menu, the content and the footer are centred in it - 1200px by default;
-       '100%' the whole window (full width). --store-page-gutter: the space kept on both sides when the window is
+    /* the sizes are in rem - they follow the text size of the theme (--theme-font-size: 16px up to a 1920px wide
+       window, growing to 125% at 3840px), so a wide screen shows the same page larger, not a small page in the middle.
+       The width of the page: the header, the menu, the content and the footer are centred in it - 75rem (1200px at
+       16px) by default; '100%' the whole window (full width). --store-page-gutter: the space kept on both sides when the window is
        narrower (or with full width) */
-    --store-page-width: 1200px;
+    --store-page-width: 75rem;
     --store-page-gutter: 0px;
 
     /* the product grids: an item is at least this wide - as many columns as fit (the lists: 3 in 1200px with the
        side column, more with full width; the tapes of the home page: 4 in 1200px) */
-    --store-product-min-width: 208px;
-    --store-tape-min-width: 230px;
-    --store-tape-max-width: 320px;
+    --store-product-min-width: 13rem;
+    --store-tape-min-width: 14.375rem;
+    --store-tape-max-width: 20rem;
 
     --spark-button-border-radius: 2em;
     --spark-button-text-transform: uppercase;
@@ -277,7 +279,7 @@ A.Caption:active {
 }
 
 .main .content .NavigationListItem .banners.fade {
-    max-height:380px;
+    max-height:23.75rem;
 }
 
 /* DynamicPages - content/index.php */
@@ -299,17 +301,17 @@ A.Caption:active {
 }
 
 .DynamicPagesBean .PagePhotos {
-    max-height: 80px;
+    max-height: 5rem;
     display: block;
 }
 
 .DynamicPagesBean .PagePhotos IMG {
-    height: 80px;
+    height: 5rem;
     display: inline-block;
 }
 
 .DynamicPagesBean .item_title {
-    font-size: 18px;
+    font-size: 1.125rem;
     display: block;
     padding-top: 15px;
 
@@ -513,8 +515,8 @@ body.mce_browser .FormRenderer .SubmitLine .Buttons {
 }
 
 .StorePage.contacts .section.main .content .columns .column.map .panel.map {
-    width:800px;
-    height:450px;
+    width:50rem;
+    height:28.125rem;
 
 }
 
@@ -558,13 +560,13 @@ body.mce_browser .FormRenderer .SubmitLine .Buttons {
 }
 
 .StorePage.contacts .section.main .content FORM .InputField.TextArea TEXTAREA {
-    width:800px;
-    height:200px;
+    width:50rem;
+    height:12.5rem;
 }
 
 .StorePage.contacts .content .banner {
     display:block;
-    height:240px;
+    height:15rem;
     background-image:url("../images/contacts_banner.jpg");
     background-position:center center;
     background-size:cover;
@@ -578,7 +580,7 @@ body.mce_browser .FormRenderer .SubmitLine .Buttons {
     /*height:378px;*/
 
     position:relative;
-    max-height:360px;
+    max-height:22.5rem;
     box-sizing:border-box;
     overflow:hidden;
 }
@@ -659,14 +661,14 @@ body.mce_browser .FormRenderer .SubmitLine .Buttons {
 
 .StorePage.terms_usage .page_data .page_photo IMG {
     display:block;
-    max-width:1200px;
+    max-width:75rem;
     width:100%;
 
 }
 
 .StorePage.terms_usage .page_data .summary {
     display:block;
-    max-width:1200px;
+    max-width:75rem;
     white-space: break-spaces;
     padding:0.5em;
 
@@ -681,7 +683,7 @@ body.mce_browser .FormRenderer .SubmitLine .Buttons {
 }
 
 .contacts .section.main .content {
-    min-height:800px;
+    min-height:50rem;
 }
 
 .contacts .section.main .content .ContactsButton {
@@ -712,7 +714,7 @@ body.mce_browser .FormRenderer .SubmitLine .Buttons {
 
 .ContentPage.pages .page_data .page_photo IMG {
     display:block;
-    max-width:1200px;
+    max-width:75rem;
     width:100%;
 }
 
@@ -820,7 +822,7 @@ body.mce_browser .FormRenderer .SubmitLine .Buttons {
         text-align:left;
         margin-top:0;
         margin-left:0;
-        min-width:300px;
+        min-width:18.75rem;
 
     }
 
@@ -850,7 +852,7 @@ body.mce_browser .FormRenderer .SubmitLine .Buttons {
     }
 
     .StorePage.contacts .section.main .content FORM .InputField.TextArea TEXTAREA {
-        max-width:800px;
+        max-width:50rem;
         min-width:100%;
         width:100%;
     }
@@ -872,14 +874,14 @@ body.mce_browser .FormRenderer .SubmitLine .Buttons {
 @media screen and (max-width: 900px) {
     /* four in a row on tablets */
     :root {
-        --store-tape-min-width: 160px;
+        --store-tape-min-width: 10rem;
     }
 }
 
 @media screen and (max-width: 640px) {
     /* two in a row on phones */
     :root {
-        --store-tape-min-width: 140px;
+        --store-tape-min-width: 8.75rem;
         --store-tape-max-width: 100%;
     }
 }

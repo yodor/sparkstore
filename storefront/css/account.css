@@ -25,7 +25,7 @@
 
 .account .panel {
     display:inline-block;
-    min-width:430px;
+    min-width:26.875rem;
     box-sizing:border-box;
     border:1px solid #eaeaea;
     padding:1.5em;
@@ -100,8 +100,8 @@
 .register_complete .success_message .tick_mark {
     display:inline-block;
     background-image:url("../images/icon_tick_red.jpg");
-    width:128px;
-    height:128px;
+    width:8rem;
+    height:8rem;
     background-size:contain;
     background-position:center center;
     background-repeat:no-repeat;
@@ -113,7 +113,7 @@
 }
 
 .account .columns .column.account_menu {
-    width:270px;
+    width:16.875rem;
     padding:0;
     padding-top:20px;
     text-align:left;
@@ -232,7 +232,7 @@
 
 .order_details .group .item.photo,
 .orders_details .group .item.photo {
-    min-width:64px;
+    min-width:4rem;
 }
 
 .order_details .group.total,

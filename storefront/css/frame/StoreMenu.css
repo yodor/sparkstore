@@ -58,7 +58,7 @@
 .section.menu .group.search_pane {
     flex-grow:1;
     container-type: inline-size;
-    min-width:180px;
+    min-width:11.25rem;
 }
 
 .section.menu .group.search_pane .KeywordSearch {
@@ -95,7 +95,7 @@
 
 .section.menu .group.search_pane .KeywordSearch .SubmitLine {
     justify-content: center;
-    min-width:64px;
+    min-width:4rem;
 }
 
 .section.menu .group.search_pane .KeywordSearch .SubmitLine .TextSpace {
@@ -111,14 +111,14 @@
     box-shadow: none;
 
 
-    width:28px;
-    height:30px;
+    width:1.75rem;
+    height:1.875rem;
 
-    min-width:28px;
-    min-height:30px;
+    min-width:1.75rem;
+    min-height:1.875rem;
 
-    max-width:28px;
-    max-height:30px;
+    max-width:1.75rem;
+    max-height:1.875rem;
 
     overflow:hidden;
     border:0;
@@ -152,8 +152,8 @@
 
 .section.menu .group.customer_pane .button {
 
-    width:32px;
-    height:32px;
+    width:2rem;
+    height:2rem;
 
     display:inline-block;
     vertical-align: top;
@@ -229,7 +229,7 @@
 }
 
 .MenuBar {
-    height:50px;
+    height:3.125rem;
 }
 
 .MenuBar[open] .ItemList {

@@ -6,7 +6,7 @@
     padding:1em;
     text-align:left;
     display: grid;
-    grid-template-columns: 270px auto;
+    grid-template-columns: 16.875rem auto;
     grid-template-rows: auto 1fr;
     gap:1.5em;
     padding-bottom: 5em;
@@ -378,7 +378,7 @@
 @media (max-width: 570px) {
 /* two in a row on phones */
 :root {
-        --store-product-min-width: 140px;
+        --store-product-min-width: 8.75rem;
     }
 .section.main .content {
         grid-template-columns: auto;

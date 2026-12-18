@@ -4,7 +4,7 @@
 
 .FAQPage .section.main>.content {
     display: grid;
-    grid-template-columns: 270px auto;
+    grid-template-columns: 16.875rem auto;
     grid-column-gap: 1em;
     margin-top: 1em;
 }
