@@ -21,6 +21,9 @@ class ProductPageSettings
     const string SHOW_BRAND_LIST = "product_list_show_brand";
     //the filters of the product lists (CatalogFilters: brand, attributes, options) - on
     const string LIST_FILTERS = "product_list_filters";
+    //an order takes its pieces off the stock (of the product, of the combination) - off for a site that never set it;
+    //a new site starts with it on (StoreDeployment::databaseDefaults); a site's own OrderProcessor() still decides
+    const string ORDERS_TAKE_STOCK = "orders_take_stock";
     //a note under the buttons of every product page (HTML of the editor) - announcements of the store
     const string NOTE = "product_page_note";
 
@@ -36,6 +39,7 @@ class ProductPageSettings
         ProductPageSettings::SHOW_BRAND => false,
         ProductPageSettings::SHOW_BRAND_LIST => false,
         ProductPageSettings::LIST_FILTERS => true,
+        ProductPageSettings::ORDERS_TAKE_STOCK => false,
     );
 
     /**

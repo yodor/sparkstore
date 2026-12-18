@@ -267,48 +267,297 @@ body[path="/store/products"] .actions .Action[action="ExportImport"] {
     font-size: 0.9em;
 }
 
-/* the variants of a product: the amounts form and the stock per combination (ProductVariantsList) */
-.ProductVariants .VariantPricesForm,
-.ProductVariants .Combinations {
-    margin-top: 1.5em;
-    max-width: 52em;
+/* the variants of a product (ProductVariantsList): a card for each option, the stock per combination */
+.ProductVariants {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5em;
+    max-width: 64em;
 }
 
-.ProductVariants input.variant_price {
-    width: 7em;
+.ProductVariants .help {
+    color: #5f6368;
+    font-size: 0.92em;
+    margin: 0 0 0.6em 0;
 }
 
-.ProductVariants .Combinations h3 {
-    margin: 0 0 0.3em 0;
+.ProductVariants details.option {
+    background: #ffffff;
+    border: 1px solid #e2e0db;
+    border-radius: 10px;
+    padding: 0.8em 1.1em;
+    margin-bottom: 0.9em;
 }
 
-.ProductVariants .Combinations form.options label {
-    margin-right: 1em;
-    white-space: nowrap;
+.ProductVariants details.option:not([open]) {
+    background: #fafaf8;
+    border-style: dashed;
 }
 
-.ProductVariants .Combinations table {
+.ProductVariants details.option summary {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    cursor: pointer;
+}
+
+.ProductVariants details.option summary .name {
+    font-size: 1.1em;
+}
+
+.ProductVariants .badge {
+    font-size: 0.8em;
+    padding: 0.15em 0.6em;
+    border-radius: 1em;
+    background: #eceae5;
+    color: #3d4248;
+}
+
+.ProductVariants .scope-class .badge {
+    background: #e8f0fe;
+    color: #1a4fa0;
+}
+
+.ProductVariants .scope-product .badge {
+    background: #f3e8fd;
+    color: #6a2aa0;
+}
+
+.ProductVariants summary .count {
+    margin-left: auto;
+    font-size: 0.88em;
+    color: #5f6368;
+}
+
+.ProductVariants .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5em;
+    margin: 0.8em 0;
+}
+
+/* a value as a toggle: the checkbox hidden, the label the button */
+.ProductVariants .chip {
+    position: relative;
+    display: inline-flex;
+    cursor: pointer;
+}
+
+.ProductVariants .chip input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+
+.ProductVariants .chip span {
+    display: inline-flex;
+    align-items: center;
+    min-width: 2.4em;
+    justify-content: center;
+    height: 2.2em;
+    padding: 0 0.9em;
+    border: 1px dashed #b9b6ae;
+    border-radius: 1.1em;
+    color: #5f6368;
+    background: #ffffff;
+}
+
+.ProductVariants .chip input:checked + span {
+    border: 2px solid #b45309;
+    background: #fff4e8;
+    color: #7a3a06;
+    font-weight: 600;
+}
+
+.ProductVariants .chip input:focus-visible + span {
+    outline: 2px solid #1a4fa0;
+    outline-offset: 2px;
+}
+
+.ProductVariants table.chosen {
+    width: 100%;
     border-collapse: collapse;
-    margin: 1em 0;
+    border-top: 1px solid #efede8;
 }
 
-.ProductVariants .Combinations th,
-.ProductVariants .Combinations td {
-    border: 1px solid #d0d0d0;
-    padding: 0.3em 0.6em;
+.ProductVariants table.chosen {
+    table-layout: fixed;
+}
+
+.ProductVariants table.chosen th:nth-child(1) {
+    width: 14em;
+}
+
+.ProductVariants table.chosen th:nth-child(2) {
+    width: 12em;
+}
+
+.ProductVariants table.chosen th {
     text-align: left;
+    font-weight: normal;
+    font-size: 0.85em;
+    color: #5f6368;
+    padding: 0.6em 0.4em 0.3em 0;
 }
 
-.ProductVariants .Combinations td input[type=number] {
+.ProductVariants table.chosen td {
+    padding: 0.35em 0.4em 0.35em 0;
+    vertical-align: middle;
+}
+
+.ProductVariants table.chosen .price input {
     width: 6em;
 }
 
-.ProductVariants .Combinations tr.none td:first-child {
-    color: #a0a0a0;
+.ProductVariants .photos {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
 }
 
-.ProductVariants .Combinations tfoot td {
-    font-weight: bold;
+.ProductVariants .photos img,
+.ProductVariants .matrix th img {
+    border-radius: 6px;
+    object-fit: cover;
+    border: 1px solid #e2e0db;
+}
+
+.ProductVariants .none {
+    color: #8a8a8a;
+}
+
+.ProductVariants .bar {
+    display: flex;
+    align-items: center;
+    gap: 1em;
+    background: #ffffff;
+    border: 1px solid #e2e0db;
+    border-radius: 10px;
+    padding: 0.7em 1.1em;
+}
+
+.ProductVariants .bar .help {
+    margin: 0;
+}
+
+.ProductVariants .bar .ColorButton:last-child {
+    margin-left: auto;
+}
+
+.ProductVariants .Combinations {
+    background: #ffffff;
+    border: 1px solid #e2e0db;
+    border-radius: 10px;
+    padding: 1em 1.2em;
+}
+
+.ProductVariants .Combinations h2 {
+    margin: 0 0 0.3em 0;
+    font-size: 1.2em;
+}
+
+.ProductVariants .Combinations .summary .none {
+    color: #9a4a0a;
+}
+
+.ProductVariants .Combinations form.options {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6em;
+    margin: 0.6em 0 1em 0;
+}
+
+.ProductVariants .Combinations .tools {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.5em;
+    font-size: 0.92em;
+}
+
+.ProductVariants .Combinations .tools input {
+    width: 4em;
+}
+
+.ProductVariants table.matrix,
+.ProductVariants .Combinations table.list {
+    border-collapse: collapse;
+    margin: 0.8em 0;
+    width: 100%;
+}
+
+.ProductVariants table.matrix th,
+.ProductVariants table.matrix td,
+.ProductVariants .Combinations table.list td,
+.ProductVariants .Combinations table.list th {
+    padding: 0.45em 0.6em;
+    border-bottom: 1px solid #efede8;
+    text-align: center;
+}
+
+.ProductVariants .Combinations table.list td:first-child,
+.ProductVariants .Combinations table.list th:first-child,
+.ProductVariants table.matrix tbody th,
+.ProductVariants table.matrix tfoot th,
+.ProductVariants table.matrix .corner {
+    text-align: left;
+}
+
+.ProductVariants table.matrix thead th {
+    vertical-align: bottom;
+}
+
+.ProductVariants table.matrix thead th span {
+    display: block;
+    margin-top: 0.3em;
+}
+
+.ProductVariants table.matrix .corner {
+    font-weight: normal;
+    color: #5f6368;
+    font-size: 0.88em;
+}
+
+.ProductVariants input.pieces {
+    width: 4.5em;
+    text-align: center;
+}
+
+.ProductVariants td.none,
+.ProductVariants tr.none td {
+    background: #fbf3ea;
+}
+
+.ProductVariants td.none input.pieces {
+    border: 1px dashed #b45309;
+    color: #9a4a0a;
+}
+
+.ProductVariants .total {
+    color: #4a4f55;
+}
+
+.ProductVariants details.codes {
+    margin: 0.4em 0 1em 0;
+}
+
+.ProductVariants details.codes summary {
+    cursor: pointer;
+    color: #4a4f55;
+}
+
+.ProductVariants details.codes input {
+    width: 14em;
+}
+
+.ProductVariants .ColorButton.link {
+    background: none;
+    border: none;
+    color: #9a4a0a;
+    text-decoration: underline;
+    padding: 0;
 }
 
 }

@@ -75,6 +75,10 @@ class SparkStoreConfigForm extends InputForm
             $this->addInput($field, $grp_productPage);
         }
 
+        $field = DataInputFactory::Create(InputType::CHECKBOX, ProductPageSettings::ORDERS_TAKE_STOCK, "Take the ordered pieces off the stock", 0);
+        $field->setValue(0);
+        $this->addInput($field, $grp_productPage);
+
         $field = DataInputFactory::Create(InputType::CHECKBOX, ProductPageSettings::LIST_FILTERS, "Filters on the product lists (brand, attributes, options)", 0);
         $field->setValue(1);
         $this->addInput($field, $grp_productPage);

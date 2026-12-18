@@ -206,17 +206,11 @@ return array(
         "menu" => array(
             array("title" => "Начало", "link" => "/", "seo_title" => "Демо Магазин - книги, дрехи и подаръци",
                   "seo_description" => "Примерен магазин на SparkBox: книги, дрехи с размери и цветове, подаръци."),
-            array("title" => "Книги", "link" => "category:Книги", "items" => array(
-                array("title" => "Романи", "link" => "category:Книги/Романи"),
-                array("title" => "Поезия", "link" => "category:Книги/Поезия"),
-                array("title" => "Детски книги", "link" => "category:Книги/Детски книги"),
-            )),
-            array("title" => "Дрехи", "link" => "category:Дрехи", "items" => array(
-                array("title" => "Тениски", "link" => "category:Дрехи/Тениски"),
-                array("title" => "Суитшърти", "link" => "category:Дрехи/Суитшърти"),
-                array("title" => "Шапки", "link" => "category:Дрехи/Шапки"),
-            )),
+            //drawn from the catalog (the Type of a menu item): the category, its sub categories as the sub menu
+            array("title" => "Книги", "link" => "{category:Книги:sub}"),
+            array("title" => "Дрехи", "link" => "{category:Дрехи:sub}"),
             array("title" => "Подаръци", "link" => "category:Подаръци"),
+            array("title" => "Марки", "link" => "{brands}"),
             array("title" => "За нас", "link" => "page:За нас"),
             array("title" => "Контакти", "link" => "/contacts"),
         ),

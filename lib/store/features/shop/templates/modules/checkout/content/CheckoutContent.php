@@ -108,7 +108,11 @@ abstract class CheckoutContent extends TemplateContent
     public static function OrderProcessor() : OrderProcessor
     {
         include_once("store/utils/OrderProcessor.php");
-        return new OrderProcessor();
+        include_once("store/utils/ProductPageSettings.php");
+        $processor = new OrderProcessor();
+        //Content > Config: 'Take the ordered pieces off the stock'
+        $processor->setManageStockAmount(ProductPageSettings::Get(ProductPageSettings::ORDERS_TAKE_STOCK));
+        return $processor;
     }
 
     public function component() : Container

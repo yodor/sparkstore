@@ -1,4 +1,5 @@
 <?php
+include_once("utils/menu/MenuServiceLinks.php");
 include_once("deploy/SiteDeployment.php");
 include_once("store/deploy/StoreSeed.php");
 
@@ -182,6 +183,21 @@ class StoreDeployment extends SiteDeployment
     }
 
     /**
+     * A new store takes the ordered pieces off the stock (an existing one without the setting does not)
+     */
+    protected function databaseDefaults() : void
+    {
+        include_once("beans/ConfigBean.php");
+        include_once("store/utils/ProductPageSettings.php");
+        $config = ConfigBean::Factory();
+        $config->setSection(ProductPageSettings::SECTION);
+        if (is_null($config->get(ProductPageSettings::ORDERS_TAKE_STOCK, null))) {
+            $config->set(ProductPageSettings::ORDERS_TAKE_STOCK, 1);
+            $this->say("  orders take the ordered pieces off the stock (Content > Config)");
+        }
+    }
+
+    /**
      * The category paths of the seed - "Книги", "Книги/Романи"
      * @return string[]
      */
@@ -232,6 +248,22 @@ class StoreDeployment extends SiteDeployment
      */
     protected function seedLink(string $link) : string
     {
+        //a drawn item: '{category:<name>/<sub name>[:sub]}' takes the id of the category
+        $drawn = MenuServiceLinks::Parse($link);
+        if (is_array($drawn)) {
+            [$kind, $target, $sub] = $drawn;
+            if ($kind === "category") {
+                include_once("store/beans/ProductCategoriesBean.php");
+                $categories = new ProductCategoriesBean();
+                $catID = 0;
+                foreach (explode("/", $target) as $name) {
+                    $catID = static::SeedFind($categories, array("parentID" => $catID, "category_name" => trim($name)));
+                    if ($catID < 1) throw new Exception("seed menu link '$link': no category '$name'");
+                }
+                return MenuServiceLinks::Link("category", (string)$catID, $sub);
+            }
+            return $link;
+        }
         if (!str_starts_with($link, "category:")) return parent::seedLink($link);
         include_once("store/beans/ProductCategoriesBean.php");
         include_once("store/utils/url/CategoryURL.php");
@@ -265,6 +297,15 @@ class StoreDeployment extends SiteDeployment
      */
     protected function checkSeedLink(string $link, SiteManifest $manifest) : void
     {
+        //a drawn item (Content > Menu, the Type): {categories}, {categories::sub}, {category:<name>/<sub name>[:sub]},
+        //{sections}, {brands}
+        $drawn = MenuServiceLinks::Parse($link);
+        if (is_array($drawn)) {
+            [$kind, $target, $sub] = $drawn;
+            if (!in_array($kind, array("category", "categories", "sections", "brands"), true)) throw new Exception("seed menu link '$link': " . $this->linkKinds());
+            if ($kind === "category") $this->checkSeedLink("category:" . $target, $manifest);
+            return;
+        }
         if (!str_starts_with($link, "category:")) {
             parent::checkSeedLink($link, $manifest);
             return;
@@ -278,7 +319,7 @@ class StoreDeployment extends SiteDeployment
 
     protected function linkKinds() : string
     {
-        return "category:<name>/<sub name>, " . parent::linkKinds();
+        return "category:<name>/<sub name>, {categories[::sub]}, {category:<name>/<sub name>[:sub]}, {sections}, {brands}, " . parent::linkKinds();
     }
 
     protected function sayLayerSeed(SiteManifest $manifest) : void

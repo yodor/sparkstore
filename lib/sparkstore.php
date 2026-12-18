@@ -23,6 +23,9 @@ Features::LayerRoutes("admin", "pages", "products");
 
 //the places of the store a dynamic page can take (Content > Pages)
 include_once("store/utils/StorePageRoles.php");
+//the menu items drawn from the catalog (Content > Menu, the Type of an item)
+include_once("store/utils/StoreMenuServices.php");
+StoreMenuServices::Register();
 Features::Register(__DIR__ . "/store/features/shop");
 Features::Register(__DIR__ . "/store/features/fast_order");
 

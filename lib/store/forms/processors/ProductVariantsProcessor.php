@@ -28,25 +28,31 @@ class ProductVariantsProcessor extends FormProcessor
 
     protected function storeFormData(InputForm $form) : void
     {
+        $posted_voIDs = array();
+        foreach ($form->inputValues() as $idx=> $values) {
+            if (!is_array($values)) continue;
+            foreach ($values as $voID=>$value) {
+                if ($value) {
+                    $posted_voIDs[] = $voID;
+                }
+            }
+        }
+        $this->storeValues($posted_voIDs);
+    }
+
+    /**
+     * The values the product is sold in (their voIDs): the others removed (their photos and price with them), the
+     * new ones added, the kept ones stay as they are
+     * @param int[] $posted_voIDs
+     */
+    public function storeValues(array $posted_voIDs) : void
+    {
 
         $db = DBManager::Driver();
 
         try {
 
             $db->transaction();
-
-            $posted_voIDs = array();
-
-            foreach ($form->inputValues() as $idx=> $values) {
-
-                if (!is_array($values)) continue;
-                foreach ($values as $voID=>$value) {
-                    if ($value) {
-                        $posted_voIDs[] = $voID;
-                    }
-                }
-
-            }
 
             if (is_array($posted_voIDs) && count($posted_voIDs)>0) {
                 //echo "<pre>Posted IDS: ".print_r($posted_voIDs)."</pre>";
