@@ -14,7 +14,6 @@ $store->append(new MenuItem("Sections", "sections"));
 $store->append(new MenuItem("Brands", "brands"));
 $store->append(new MenuItem("Categories", "categories"));
 $store->append(new MenuItem("Classes", "classes"));
-$store->append(new MenuItem("Attributes", "attributes"));
 $store->append(new MenuItem("Options", "options"));
 $store->append(new MenuItem("Products", "products"));
 //the filters of the product lists - how each is shown (select, radio buttons, checkboxes, chips)

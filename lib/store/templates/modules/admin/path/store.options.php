@@ -59,6 +59,6 @@ if (URL::Current()->contains("editID")) {
 }
 else {
     $config = TemplateConfig::Factory();
-    //the cards of the options (OptionsList - the former list)
+    //the cards of the options
     $config->contentClass = OptionsBoard::class;
 }

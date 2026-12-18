@@ -34,7 +34,7 @@ class CatalogParts
     const array ADMIN_PATHS = array(
         CatalogParts::BRANDS => array("/store/brands"),
         CatalogParts::SECTIONS => array("/store/sections"),
-        CatalogParts::CLASSES => array("/store/classes", "/store/attributes"),
+        CatalogParts::CLASSES => array("/store/classes"),
         CatalogParts::VARIANTS => array("/store/options", "/store/products/variants"),
     );
 
