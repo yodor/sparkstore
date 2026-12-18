@@ -1,4 +1,5 @@
 <?php
+include_once("store/utils/StoreImageSize.php");
 include_once("utils/script/Marketing.php");
 include_once("store/templates/modules/products/content/ProductContent.php");
 include_once("store/beans/SellableProducts.php");
@@ -256,10 +257,9 @@ class ProductDetailsContent extends ProductContent
 
         $main_photo = $this->sellable->getMainPhoto();
         if ($main_photo instanceof StorageItem) {
-            $width = $this->item->getGallery()->getPhotoWidth();
-            $height = $this->item->getGallery()->getPhotoHeight();
-            $imageURL = $main_photo->hrefImage($width, $height)->fullURL();
-            //no image:width / image:height - the size and the box are bounds, the real size follows the photo
+            //the shares (Facebook asks 1200px or more): the 1280 box of StoreImageSize::Zoom, a smaller original as it is
+            $imageURL = $main_photo->hrefImage(StoreImageSize::Zoom->value, StoreImageSize::Zoom->value)->fullURL();
+            //no image:width / image:height - the box is a bound, the real size follows the photo
             $page->head()->addOGTag("image", $imageURL);
             $page->head()->addOGTag("image:alt", $this->sellable->getTitle());
             $page->head()->addMeta("twitter:card", "summary_large_image");
