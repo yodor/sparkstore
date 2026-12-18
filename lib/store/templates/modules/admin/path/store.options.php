@@ -5,7 +5,7 @@ include_once("store/forms/VariantOptionInputForm.php");
 include_once("store/beans/ProductsBean.php");
 include_once("store/beans/ProductClassesBean.php");
 include_once("objects/events/BeanTransactorEvent.php");
-include_once("store/templates/modules/admin/content/OptionsList.php");
+include_once("store/templates/modules/admin/content/OptionsBoard.php");
 $config = null;
 if (URL::Current()->contains("editID")) {
 
@@ -59,5 +59,6 @@ if (URL::Current()->contains("editID")) {
 }
 else {
     $config = TemplateConfig::Factory();
-    $config->contentClass = OptionsList::class;
+    //the cards of the options (OptionsList - the former list)
+    $config->contentClass = OptionsBoard::class;
 }

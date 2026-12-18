@@ -1,16 +1,46 @@
+/**
+ * A filter of one value (a select, a radio button): its parameter is the name of the input - or its data-filter
+ * (the radio buttons of CatalogFilterChoices)
+ * @param elm {HTMLInputElement|HTMLSelectElement}
+ */
 function applyFilter(elm) {
 
     let url = new URL(window.location);
     let params = url.searchParams;
+    const name = elm.getAttribute("data-filter") || elm.name;
     if (elm.value) {
-        params.set(elm.name, elm.value);
+        params.set(name, elm.value);
     }
     else {
-        params.delete(elm.name);
+        params.delete(name);
     }
+    //a new choice starts at the first page
+    params.delete("page");
     window.location = url;
-    //console.log(url.toString());
-    //console.log(elm.name);
+}
+
+/**
+ * A filter of several values (the checkboxes, the chips of CatalogFilterChoices): the checked ones of the same
+ * filter joined with '|'
+ * @param elm {HTMLInputElement}
+ */
+function applyFilterValues(elm) {
+
+    const name = elm.getAttribute("data-filter");
+    const group = elm.closest(".choices") || document;
+    let values = [];
+    group.querySelectorAll("input[type=checkbox]").forEach(function (input) {
+        if (input.getAttribute("data-filter") === name && input.checked && input.value) values.push(input.value);
+    });
+    let url = new URL(window.location);
+    if (values.length > 0) {
+        url.searchParams.set(name, values.join("|"));
+    }
+    else {
+        url.searchParams.delete(name);
+    }
+    url.searchParams.delete("page");
+    window.location = url;
 }
 
 function clearFilters() {

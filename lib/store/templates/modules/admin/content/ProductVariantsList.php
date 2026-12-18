@@ -213,7 +213,7 @@ class ProductVariantsList extends BeanList
         $this->table = parent::tableView();
 
         $this->container = new Container(false);
-        $this->container->setComponentClass("ProductVariants");
+        $this->container->setComponentClass("ProductVariants StoreCards");
 
         $options = $this->options();
         $variants = $this->variants();

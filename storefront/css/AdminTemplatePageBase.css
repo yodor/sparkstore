@@ -267,21 +267,23 @@ body[path="/store/products"] .actions .Action[action="ExportImport"] {
     font-size: 0.9em;
 }
 
-/* the variants of a product (ProductVariantsList): a card for each option, the stock per combination */
-.ProductVariants {
+/* the card pages of the store admin (StoreCards): the variants of a product (ProductVariantsList - a card for each option,
+   the stock per combination), the options (OptionsBoard), the classes (ClassesBoard), the filters (FiltersBoard) */
+.StoreCards {
     display: flex;
     flex-direction: column;
     gap: 1.5em;
     max-width: 64em;
 }
 
-.ProductVariants .help {
+.StoreCards .help {
     color: #5f6368;
     font-size: 0.92em;
     margin: 0 0 0.6em 0;
 }
 
-.ProductVariants details.option {
+.StoreCards details.option,
+.StoreCards .card {
     background: #ffffff;
     border: 1px solid #e2e0db;
     border-radius: 10px;
@@ -289,23 +291,24 @@ body[path="/store/products"] .actions .Action[action="ExportImport"] {
     margin-bottom: 0.9em;
 }
 
-.ProductVariants details.option:not([open]) {
+.StoreCards details.option:not([open]) {
     background: #fafaf8;
     border-style: dashed;
 }
 
-.ProductVariants details.option summary {
+.StoreCards details.option summary,
+.StoreCards .card .head {
     display: flex;
     align-items: center;
     gap: 0.6em;
     cursor: pointer;
 }
 
-.ProductVariants details.option summary .name {
+.StoreCards details.option summary .name {
     font-size: 1.1em;
 }
 
-.ProductVariants .badge {
+.StoreCards .badge {
     font-size: 0.8em;
     padding: 0.15em 0.6em;
     border-radius: 1em;
@@ -313,23 +316,23 @@ body[path="/store/products"] .actions .Action[action="ExportImport"] {
     color: #3d4248;
 }
 
-.ProductVariants .scope-class .badge {
+.StoreCards .scope-class .badge {
     background: #e8f0fe;
     color: #1a4fa0;
 }
 
-.ProductVariants .scope-product .badge {
+.StoreCards .scope-product .badge {
     background: #f3e8fd;
     color: #6a2aa0;
 }
 
-.ProductVariants summary .count {
+.StoreCards summary .count {
     margin-left: auto;
     font-size: 0.88em;
     color: #5f6368;
 }
 
-.ProductVariants .chips {
+.StoreCards .chips {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5em;
@@ -337,20 +340,20 @@ body[path="/store/products"] .actions .Action[action="ExportImport"] {
 }
 
 /* a value as a toggle: the checkbox hidden, the label the button */
-.ProductVariants .chip {
+.StoreCards .chip {
     position: relative;
     display: inline-flex;
     cursor: pointer;
 }
 
-.ProductVariants .chip input {
+.StoreCards .chip input {
     position: absolute;
     opacity: 0;
     width: 1px;
     height: 1px;
 }
 
-.ProductVariants .chip span {
+.StoreCards .chip span {
     display: inline-flex;
     align-items: center;
     min-width: 2.4em;
@@ -363,37 +366,37 @@ body[path="/store/products"] .actions .Action[action="ExportImport"] {
     background: #ffffff;
 }
 
-.ProductVariants .chip input:checked + span {
+.StoreCards .chip input:checked + span {
     border: 2px solid #b45309;
     background: #fff4e8;
     color: #7a3a06;
     font-weight: 600;
 }
 
-.ProductVariants .chip input:focus-visible + span {
+.StoreCards .chip input:focus-visible + span {
     outline: 2px solid #1a4fa0;
     outline-offset: 2px;
 }
 
-.ProductVariants table.chosen {
+.StoreCards table.chosen {
     width: 100%;
     border-collapse: collapse;
     border-top: 1px solid #efede8;
 }
 
-.ProductVariants table.chosen {
+.StoreCards table.chosen {
     table-layout: fixed;
 }
 
-.ProductVariants table.chosen th:nth-child(1) {
+.StoreCards table.chosen th:nth-child(1) {
     width: 14em;
 }
 
-.ProductVariants table.chosen th:nth-child(2) {
+.StoreCards table.chosen th:nth-child(2) {
     width: 12em;
 }
 
-.ProductVariants table.chosen th {
+.StoreCards table.chosen th {
     text-align: left;
     font-weight: normal;
     font-size: 0.85em;
@@ -401,33 +404,33 @@ body[path="/store/products"] .actions .Action[action="ExportImport"] {
     padding: 0.6em 0.4em 0.3em 0;
 }
 
-.ProductVariants table.chosen td {
+.StoreCards table.chosen td {
     padding: 0.35em 0.4em 0.35em 0;
     vertical-align: middle;
 }
 
-.ProductVariants table.chosen .price input {
+.StoreCards table.chosen .price input {
     width: 6em;
 }
 
-.ProductVariants .photos {
+.StoreCards .photos {
     display: flex;
     align-items: center;
     gap: 0.4em;
 }
 
-.ProductVariants .photos img,
-.ProductVariants .matrix th img {
+.StoreCards .photos img,
+.StoreCards .matrix th img {
     border-radius: 6px;
     object-fit: cover;
     border: 1px solid #e2e0db;
 }
 
-.ProductVariants .none {
+.StoreCards .none {
     color: #8a8a8a;
 }
 
-.ProductVariants .bar {
+.StoreCards .bar {
     display: flex;
     align-items: center;
     gap: 1em;
@@ -437,31 +440,31 @@ body[path="/store/products"] .actions .Action[action="ExportImport"] {
     padding: 0.7em 1.1em;
 }
 
-.ProductVariants .bar .help {
+.StoreCards .bar .help {
     margin: 0;
 }
 
-.ProductVariants .bar .ColorButton:last-child {
+.StoreCards .bar .ColorButton:last-child {
     margin-left: auto;
 }
 
-.ProductVariants .Combinations {
+.StoreCards .Combinations {
     background: #ffffff;
     border: 1px solid #e2e0db;
     border-radius: 10px;
     padding: 1em 1.2em;
 }
 
-.ProductVariants .Combinations h2 {
+.StoreCards .Combinations h2 {
     margin: 0 0 0.3em 0;
     font-size: 1.2em;
 }
 
-.ProductVariants .Combinations .summary .none {
+.StoreCards .Combinations .summary .none {
     color: #9a4a0a;
 }
 
-.ProductVariants .Combinations form.options {
+.StoreCards .Combinations form.options {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -469,7 +472,7 @@ body[path="/store/products"] .actions .Action[action="ExportImport"] {
     margin: 0.6em 0 1em 0;
 }
 
-.ProductVariants .Combinations .tools {
+.StoreCards .Combinations .tools {
     display: flex;
     justify-content: flex-end;
     align-items: center;
@@ -477,87 +480,257 @@ body[path="/store/products"] .actions .Action[action="ExportImport"] {
     font-size: 0.92em;
 }
 
-.ProductVariants .Combinations .tools input {
+.StoreCards .Combinations .tools input {
     width: 4em;
 }
 
-.ProductVariants table.matrix,
-.ProductVariants .Combinations table.list {
+.StoreCards table.matrix,
+.StoreCards .Combinations table.list {
     border-collapse: collapse;
     margin: 0.8em 0;
     width: 100%;
 }
 
-.ProductVariants table.matrix th,
-.ProductVariants table.matrix td,
-.ProductVariants .Combinations table.list td,
-.ProductVariants .Combinations table.list th {
+.StoreCards table.matrix th,
+.StoreCards table.matrix td,
+.StoreCards .Combinations table.list td,
+.StoreCards .Combinations table.list th {
     padding: 0.45em 0.6em;
     border-bottom: 1px solid #efede8;
     text-align: center;
 }
 
-.ProductVariants .Combinations table.list td:first-child,
-.ProductVariants .Combinations table.list th:first-child,
-.ProductVariants table.matrix tbody th,
-.ProductVariants table.matrix tfoot th,
-.ProductVariants table.matrix .corner {
+.StoreCards .Combinations table.list td:first-child,
+.StoreCards .Combinations table.list th:first-child,
+.StoreCards table.matrix tbody th,
+.StoreCards table.matrix tfoot th,
+.StoreCards table.matrix .corner {
     text-align: left;
 }
 
-.ProductVariants table.matrix thead th {
+.StoreCards table.matrix thead th {
     vertical-align: bottom;
 }
 
-.ProductVariants table.matrix thead th span {
+.StoreCards table.matrix thead th span {
     display: block;
     margin-top: 0.3em;
 }
 
-.ProductVariants table.matrix .corner {
+.StoreCards table.matrix .corner {
     font-weight: normal;
     color: #5f6368;
     font-size: 0.88em;
 }
 
-.ProductVariants input.pieces {
+.StoreCards input.pieces {
     width: 4.5em;
     text-align: center;
 }
 
-.ProductVariants td.none,
-.ProductVariants tr.none td {
+.StoreCards td.none,
+.StoreCards tr.none td {
     background: #fbf3ea;
 }
 
-.ProductVariants td.none input.pieces {
+.StoreCards td.none input.pieces {
     border: 1px dashed #b45309;
     color: #9a4a0a;
 }
 
-.ProductVariants .total {
+.StoreCards .total {
     color: #4a4f55;
 }
 
-.ProductVariants details.codes {
+.StoreCards details.codes {
     margin: 0.4em 0 1em 0;
 }
 
-.ProductVariants details.codes summary {
+.StoreCards details.codes summary {
     cursor: pointer;
     color: #4a4f55;
 }
 
-.ProductVariants details.codes input {
+.StoreCards details.codes input {
     width: 14em;
 }
 
-.ProductVariants .ColorButton.link {
+.StoreCards .ColorButton.link {
     background: none;
     border: none;
     color: #9a4a0a;
     text-decoration: underline;
     padding: 0;
+}
+
+
+/* the boards (options, classes, filters): sections of cards, chips with a remove button, small inline forms */
+.StoreCards h2.section {
+    margin: 0.6em 0 0.5em 0;
+    font-size: 1.15em;
+}
+
+.StoreCards h2.section a {
+    font-size: 0.8em;
+    font-weight: normal;
+    margin-left: 0.6em;
+}
+
+.StoreCards .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(22em, 100%), 1fr));
+    gap: 0.9em;
+    margin-bottom: 0.9em;
+}
+
+.StoreCards .grid .card,
+.StoreCards .grid details.option {
+    margin-bottom: 0;
+}
+
+.StoreCards .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2em;
+    height: 2em;
+    padding: 0 0.3em 0 0.8em;
+    border: 1px solid #d8d5ce;
+    border-radius: 1em;
+    background: #fbfaf8;
+}
+
+.StoreCards a.tag {
+    color: inherit;
+    text-decoration: none;
+}
+
+.StoreCards a.tag:hover {
+    border-color: #b9b5ab;
+}
+
+.StoreCards .tag.link {
+    padding-right: 0.8em;
+}
+
+.StoreCards .tag .unit {
+    color: #5f6368;
+    font-size: 0.88em;
+}
+
+.StoreCards .tag button {
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-size: 1.1em;
+    line-height: 1;
+    padding: 0.15em 0.35em;
+    color: #8a8a8a;
+    border-radius: 50%;
+}
+
+.StoreCards .tag button:hover,
+.StoreCards .tag button:focus-visible {
+    color: #b3261e;
+    background: #fbe9e7;
+}
+
+.StoreCards .inline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5em;
+    margin-top: 0.6em;
+}
+
+.StoreCards .inline input[type=text],
+.StoreCards .inline select {
+    min-width: 10em;
+    flex: 1 1 10em;
+    max-width: 18em;
+}
+
+.StoreCards .card .head .actions {
+    margin-left: auto;
+    display: flex;
+    gap: 0.6em;
+    font-size: 0.88em;
+}
+
+.StoreCards .card h3 {
+    margin: 0.7em 0 0.3em 0;
+    font-size: 0.9em;
+    font-weight: 600;
+    color: #4a4f55;
+}
+
+.StoreCards details.more summary {
+    cursor: pointer;
+    color: #5f6368;
+    font-size: 0.88em;
+}
+
+.StoreCards .card .head {
+    cursor: default;
+}
+
+.StoreCards details.tag-edit {
+    display: inline-block;
+}
+
+.StoreCards details.tag-edit summary {
+    list-style: none;
+    cursor: pointer;
+}
+
+.StoreCards details.tag-edit summary::-webkit-details-marker {
+    display: none;
+}
+
+.StoreCards details.tag-edit[open] {
+    display: block;
+    flex-basis: 100%;
+}
+
+.StoreCards .inline input.unit {
+    min-width: 5em;
+    max-width: 7em;
+    flex: 0 1 7em;
+}
+
+.StoreCards .card .head .actions .ColorButton.link {
+    font-size: 1.15em;
+    padding: 0 0.35em;
+}
+
+.StoreCards table.filters {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.StoreCards table.filters th {
+    text-align: left;
+    font-weight: 600;
+    padding: 0.6em 1em 0.6em 0;
+    white-space: nowrap;
+    width: 1%;
+}
+
+.StoreCards table.filters td {
+    padding: 0.4em 0;
+}
+
+.StoreCards table.filters tr + tr th,
+.StoreCards table.filters tr + tr td {
+    border-top: 1px solid #eeece8;
+}
+
+.StoreCards table.filters tr.none th {
+    color: #8a8a8a;
+}
+
+.StoreCards .muted {
+    color: #5f6368;
+    font-size: 0.9em;
 }
 
 }

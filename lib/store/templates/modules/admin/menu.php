@@ -17,6 +17,8 @@ $store->append(new MenuItem("Classes", "classes"));
 $store->append(new MenuItem("Attributes", "attributes"));
 $store->append(new MenuItem("Options", "options"));
 $store->append(new MenuItem("Products", "products"));
+//the filters of the product lists - how each is shown (select, radio buttons, checkboxes, chips)
+$store->append(new MenuItem("Filters", "filters"));
 $store->append(new MenuItem("Promotions", "promos"));
 //the product feeds of the shopping channels (Google Merchant Center, Meta)
 $store->append(new MenuItem("Feeds", "feeds"));
