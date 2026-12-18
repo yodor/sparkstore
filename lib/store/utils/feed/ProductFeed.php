@@ -19,7 +19,8 @@ include_once("iterators/SelectQuery.php");
  * address on their own schedule: /feeds/google.xml, /feeds/facebook.xml (the main module of the store).
  *
  * The products on sale only (visible, a price above 0), in the order of their ids; read in parts - a big catalog
- * does not fill the memory. The prices are those the visitors see (promotions included: sale_price).
+ * does not fill the memory. The photos at 1280px (StoreImageSize::Zoom - a smaller original as it is). The prices
+ * are those the visitors see (promotions included: sale_price).
  *
  * Besides those of all the products (CHANNELS), the feeds made in the products list (ProductFeedsBean):
  * /feeds/<name>.xml - a fixed list of products, or those of a filter of the list (the feed follows the catalog).
@@ -328,7 +329,7 @@ class ProductFeed
         $xml->writeElement("description", mb_substr($description, 0, 5000));
         $xml->writeElement("link", $url->fullURL()->toString());
         foreach (array_slice($images, 0, 11) as $index => $image) {
-            $href = $image->hrefImage(StoreImageSize::Large->value)->fullURL()->toString();
+            $href = $image->hrefImage(StoreImageSize::Zoom->value)->fullURL()->toString();
             $this->g($xml, ($index === 0) ? "image_link" : "additional_image_link", $href);
         }
         $this->g($xml, "availability", ($stock > 0) ? "in_stock" : "out_of_stock");
