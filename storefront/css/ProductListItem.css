@@ -128,18 +128,26 @@
 
 }
 
+/* the price at the bottom, in the middle - the old price above the new one */
 .ProductListItem .details .PriceTag {
     display:flex;
     flex-direction: row;
-    flex-basis: auto;
+    justify-content: right;
     flex-wrap:nowrap;
-    flex-grow:1;
     padding: 0.5em;
-    padding-top: 0;
+    padding-top: 0.25em;
+}
+
+.ProductListItem .details .PriceTag .PriceLabel {
+    flex-grow: 0;
+    align-self: auto;
+    align-items: center;
+    text-align: center;
 }
 
 .ProductListItem .details .PriceTag .PriceLabel .CurrencyLabel {
     min-height:1em;
+    justify-content: center;
 }
 
 }
