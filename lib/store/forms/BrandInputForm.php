@@ -1,6 +1,7 @@
 <?php
 include_once("forms/InputForm.php");
 include_once("input/validators/URLValidator.php");
+include_once("input/validators/SingleScriptValidator.php");
 
 class BrandInputForm extends InputForm
 {
@@ -10,6 +11,7 @@ class BrandInputForm extends InputForm
         parent::__construct();
 
         $field = DataInputFactory::Create(InputType::TEXT, "brand_name", "Brand Name", 1);
+        $field->setValidator(new SingleScriptValidator());
         $this->addInput($field);
 
         $field = DataInputFactory::Create(InputType::TEXT, "url", "URL", 0);

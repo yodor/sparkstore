@@ -7,6 +7,7 @@ include_once("store/beans/ProductClassAttributesBean.php");
 include_once("input/ArrayDataInput.php");
 include_once("input/validators/SimpleTextValidator.php");
 include_once("components/TextComponent.php");
+include_once("input/validators/SingleScriptValidator.php");
 
 class ProductClassInputForm extends InputForm
 {
@@ -16,6 +17,7 @@ class ProductClassInputForm extends InputForm
         parent::__construct();
 
         $field = DataInputFactory::Create(InputType::TEXT, "class_name", "Class Name", 1);
+        $field->setValidator(new SingleScriptValidator());
         $this->addInput($field);
         $field->enableTranslator(FALSE);
 

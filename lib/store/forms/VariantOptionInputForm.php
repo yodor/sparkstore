@@ -1,6 +1,7 @@
 <?php
 include_once("forms/InputForm.php");
 include_once("input/DataInputFactory.php");
+include_once("input/validators/SingleScriptValidator.php");
 
 class VariantOptionInputForm extends InputForm
 {
@@ -11,6 +12,7 @@ class VariantOptionInputForm extends InputForm
         parent::__construct();
 
         $field = DataInputFactory::Create(InputType::TEXT, "option_name", "Option Name", 1);
+        $field->setValidator(new SingleScriptValidator());
         $this->addInput($field);
         $field->enableTranslator(TRUE);
 

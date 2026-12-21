@@ -1,6 +1,7 @@
 <?php
 include_once("store/templates/modules/admin/content/StoreBoard.php");
 include_once("store/beans/VariantOptionsBean.php");
+include_once("input/validators/SingleScriptValidator.php");
 include_once("store/beans/ProductClassesBean.php");
 include_once("store/beans/ProductsBean.php");
 include_once("sql/SQLSelect.php");
@@ -104,6 +105,8 @@ class OptionsBoard extends StoreBoard
         $query->exec();
         while ($row = $query->next()) $have[mb_strtolower((string)$row["option_value"])] = true;
         $query->free();
+        //all checked before the first is added
+        SingleScriptValidator::Check($text);
         $added = 0;
         foreach (preg_split('/[,\n\r]+/u', $text) as $value) {
             $value = mb_substr(trim(preg_replace('/\s+/u', ' ', $value)), 0, 255);

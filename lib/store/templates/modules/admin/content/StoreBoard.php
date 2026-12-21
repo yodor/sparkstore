@@ -3,6 +3,7 @@ include_once("templates/TemplateContent.php");
 include_once("components/Container.php");
 include_once("components/TextComponent.php");
 include_once("pages/SparkPage.php");
+include_once("input/validators/SingleScriptValidator.php");
 
 /**
  * A page of cards of the store admin (the options, the classes, the filters - the look of the variants page,
@@ -80,12 +81,14 @@ abstract class StoreBoard extends TemplateContent
     }
 
     /**
-     * A name typed in a form (trimmed, at most '$length' characters) - an exception when empty
+     * A name typed in a form (trimmed, at most '$length' characters) - an exception when empty or when a word mixes
+     * Latin and Cyrillic letters
      */
     protected static function Name(string $key, int $length = 255) : string
     {
         $name = trim(preg_replace('/\s+/u', ' ', (string)($_POST[$key] ?? "")));
         if ($name === "") throw new Exception(tr("Type a name"));
+        SingleScriptValidator::Check($name);
         return mb_substr($name, 0, $length);
     }
 }
