@@ -6,9 +6,7 @@ include_once("utils/script/Marketing.php");
 include_once("objects/data/GTMConvParam.php");
 include_once("components/LabelSpan.php");
 include_once("components/TextComponent.php");
-include_once("store/utils/unicr/UniCreditPaymentButton.php");
-include_once("store/utils/tbi/TBICreditPaymentButton.php");
-include_once("store/utils/tbi/TBIFusionPaymentButton.php");
+include_once("store/utils/ProductButtons.php");
 include_once("store/responders/json/QueryProductFormResponder.php");
 include_once("store/responders/json/NotifyInstockFormResponder.php");
 include_once("store/features/fast_order/responders/json/OrderProductFormResponder.php");
@@ -97,13 +95,12 @@ class DetailsSidePane extends Container
     const string BUTTON_FAST_ORDER = "Fast Order";
     const string BUTTON_CART_ORDER = "Cart Order";
 
-    const string BUTTON_PAYMENT_TBI = "TBI";
-    const string BUTTON_PAYMENT_TBI_FUSION = "TBI_FUSION";
-    const string BUTTON_PAYMENT_UNICREDIT = "UNICREDIT";
-
     protected array $buttons = array();
 
-    //TBI store UID if defined
+    /**
+     * The buttons of the plugins (ProductButtons - the credit buttons): id => CreditPaymentButton
+     * @var array<string, CreditPaymentButton>
+     */
     protected array $crpayments = array();
 
     /**
@@ -166,9 +163,10 @@ class DetailsSidePane extends Container
 
     public function initializePaymentButtons() : void
     {
-        $this->crpayments[DetailsSidePane::BUTTON_PAYMENT_UNICREDIT] = new UniCreditPaymentButton($this->sellable);
-        $this->crpayments[DetailsSidePane::BUTTON_PAYMENT_TBI] = new TBICreditPaymentButton($this->sellable);
-        $this->crpayments[DetailsSidePane::BUTTON_PAYMENT_TBI_FUSION] = new TBIFusionPaymentButton($this->sellable);
+        //the buttons the plugins registered (ProductButtons), in their order
+        foreach (array_keys(ProductButtons::All()) as $id) {
+            $this->setPaymentEnabled($id, true);
+        }
     }
 
     public function disableCartButtons() : void
@@ -216,19 +214,9 @@ class DetailsSidePane extends Container
     public function setPaymentEnabled(string $payment_name, bool $mode) : void
     {
         if ($mode) {
-
-            switch ($payment_name) {
-                case self::BUTTON_PAYMENT_TBI_FUSION:
-                    $this->crpayments[$payment_name] = new TBIFusionPaymentButton($this->sellable);
-                    break;
-                case self::BUTTON_PAYMENT_TBI:
-                    $this->crpayments[$payment_name] = new TBICreditPaymentButton($this->sellable);
-                    break;
-                case self::BUTTON_PAYMENT_UNICREDIT:
-                    $this->crpayments[$payment_name] = new UniCreditPaymentButton($this->sellable);
-                    break;
-
-            }
+            //a button of a plugin (ProductButtons) - its own object for this product
+            $button = ProductButtons::Create($payment_name, $this->sellable);
+            if ($button instanceof CreditPaymentButton) $this->crpayments[$payment_name] = $button;
         }
         else {
             if (isset($this->crpayments[$payment_name])) {

@@ -25,6 +25,13 @@ class ContactAddressInputForm extends InputForm
         $field = DataInputFactory::Create(InputType::TEXT, "email", "E-Mail", 0);
         $this->addInput($field);
 
+        $field = DataInputFactory::Create(InputType::TEXTAREA, "working_hours", "Working hours", 0);
+        $this->addInput($field);
+
+        //the contacts of the page footer (below every page) - one address or several
+        $field = DataInputFactory::Create(InputType::CHECKBOX, "footer", "Show in the page footer", 0);
+        $this->addInput($field);
+
 
     }
 

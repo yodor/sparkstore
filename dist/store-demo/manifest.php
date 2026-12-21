@@ -217,9 +217,13 @@ return array(
         "config" => array(
             "seo" => array("meta_description" => "Примерен магазин, направен със SparkBox: книги, дрехи и подаръци."),
             "store_config" => array("phone_orders" => "0888 000 000", "email_orders" => "orders@store-demo.saturnosoft.org",
-                "phone_text" => "0888 000 000", "email_text" => "info@store-demo.saturnosoft.org",
-                "address_text" => "София, ул. Примерна 1", "working_hours_text" => "Пн - Пт 9:00 - 18:00",
                 "product_show_brand" => 1, "product_list_show_brand" => 1, "product_show_stock" => 1),
+        ),
+        //Content > Addresses: the contacts page (with the map) and the contacts of the page footer
+        "addresses" => array(
+            array("city" => "София", "address" => "ул. Примерна 1", "phone" => "0888 000 000",
+                  "email" => "info@store-demo.saturnosoft.org", "working_hours" => "Пн - Пт 9:00 - 18:00",
+                  "map_url" => "https://maps.google.com/maps?q=София&output=embed", "footer" => true),
         ),
     ),
 );

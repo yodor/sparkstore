@@ -21,7 +21,7 @@ features and the CSS layers. A site built on the store is described in its `docs
 | Folder (`lib/store`) | What |
 |---|---|
 | `beans/` | one `DBTableBean` per table - the schema is their create strings (products, categories, photos, brands, sections, classes, attributes, options, variants, combinations, promotions, feeds, orders, clients ...) |
-| `utils/` | the catalog's logic: `ProductsSQL` / `SellableProducts` (the products view), `SellableItem` (a product on the page and in the cart), `ProductCombinations`, `CatalogParts`, `ProductPageSettings`, `StoreImageSize`, `StoreLogo`, `OrderProcessor`, the cart (`utils/cart`), the feeds (`utils/feed`), the export / import (`utils/export`), the addresses (`utils/url`), the credit buttons (`utils/unicr`, `utils/tbi`) |
+| `utils/` | the catalog's logic: `ProductsSQL` / `SellableProducts` (the products view), `SellableItem` (a product on the page and in the cart), `ProductCombinations`, `CatalogParts`, `ProductPageSettings`, `StoreImageSize`, `StoreLogo`, `OrderProcessor`, the cart (`utils/cart`), the feeds (`utils/feed`), the export / import (`utils/export`), the addresses (`utils/url`), `ProductButtons` (the product page buttons of plugins) |
 | `components/` | storefront parts: the frame (`components/frame`: `StoreFrame` and its sections), `CatalogFilters`, `ProductListFilter`, `SellableImageGallery`, `DetailsSidePane`, `ProductsTape`, the category / section navigation, the item renderers (`components/renderers`) |
 | `templates/modules/` | the store's modules: `products` (lists, search, promotions, the product page), `main` (home, contacts, feeds, sitemap), `pages`, `news`, `faq`, and the store part of `admin` |
 | `features/` | `shop` (checkout, account, orders, clients) and `fast_order` - see Features |
@@ -136,7 +136,8 @@ The modules and their addresses (`Features::LayerRoutes("admin", "pages", "produ
 | `/checkout/...`, `/account/...` | the shop feature |
 
 **The frame.** `StorePage` is drawn by the sections of `StoreFrame`: header (the logo, the search, the cart), menu,
-page footer (the pages of the `footer_page` place), footer (contacts, the round buttons), cookies. A site sets them
+page footer (the pages of the `footer_page` place, the contacts of the addresses marked for it), footer (the round
+buttons), cookies. A site sets them
 up in its site init:
 
 ```php
@@ -167,6 +168,8 @@ variant photos), the category navigation, paging and ordering, and the filters.
 - the gallery (`SellableImageGallery`, on the core `ImageSlider`) and the variant choices;
 - the price with the add-ons of the chosen values;
 - the buttons, set in Content > Config: query, in-stock notice, phone order, and Fast Order / Buy from the features;
+- the buttons of plugins (`ProductButtons::Register()` from a plugin's `templates/init.php`) - the credit buttons
+  of UniCredit and tbi bank are plugins (sparkplugins: `unicredit`, `tbi`), set in Settings > Plugins;
 - the stock (optional) and a note under the buttons;
 - the attributes, the description, 'more from the category'.
 
@@ -224,11 +227,11 @@ library.
 3. **The order** (`OrderProcessor::createOrder`, one transaction):
    - the order and its items, with the chosen values and the combination's SKU in the item description;
    - the order counters of the products;
-   - with the setting 'Take the ordered pieces off the stock' (Content > Config > Orders and stock): the stock of
+   - with the setting 'Take the ordered pieces off the stock' (Orders > Settings): the stock of
      the product, or of its combination. A product sold out by the order goes through the same in-stock handling as
      a change in the editor.
 4. **The mails**: the confirmation to the client and to the shop (`StoreConfig::ORDER_EMAIL`, or the orders e-mail
-   of Content > Config), an error mail to the shop if something failed.
+   of Orders > Settings), an error mail to the shop if something failed.
 5. **The admin** (Orders): Processing, Sent, Completed, Canceled. A status change mails the client
    (`order_status`). The details page shows the order with its delivery and invoice.
 
@@ -262,13 +265,15 @@ those (Orders, Clients). Every page has its help (the ? of the page: `templates/
     'Import changes' with a preview before anything is written.
 - **Content > Config** - the store's settings in tabs (`SparkStoreConfigForm`, section `store_config`), one Save:
   - Store: the header line, the home banner, the chat;
-  - Orders and stock;
+  - Enquiries (a catalog): the e-mail and phone of the enquiries and fast orders;
   - Product page: buttons, stock, brand, note, how to order;
   - Product lists: filters, brand, the text under all products;
-  - Footer;
-  - Credit modules.
+  - Social links: the round buttons of the footer.
 
-  Also under Content: Photo Gallery, Logo (`StoreLogo`), Addresses.
+  Also under Content: Photo Gallery, Logo (`StoreLogo`), Addresses - the contacts page and, marked 'Show in the page
+  footer', the contacts under every page (phone, e-mail, address, working hours).
+- **Orders > Settings** (a shop): the orders e-mail and phone, 'Take the ordered pieces off the stock'. Orders >
+  Delivery: the delivery options and prices, the courier offices.
 - **Settings > Marketing**: the tracking IDs (Google Analytics, Google Ads, the Facebook Pixel) and the conversions.
 
 The card pages (Options, Classes, Filters, the variants of a product) are `StoreBoard` contents: small forms that

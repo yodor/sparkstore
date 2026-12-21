@@ -161,7 +161,9 @@ class StoreDeployment extends SiteDeployment
         $features = (count($manifest->features) > 0)
             ? array("Features::Enable(\"" . implode("\", \"", $manifest->features) . "\");")
             : array("//no features: a catalog");
-        $files["config/include.php"] = array($features, fn(string $line) => str_starts_with($line, "Features::Enable("));
+        //the features, then the plugins (a plugin may need a feature)
+        $files["config/include.php"] = array(array_merge($features, $this->pluginLines($manifest)),
+                                             fn(string $line) => str_starts_with($line, "Features::Enable(") || static::IsPluginLine($line));
 
         $disabled = $manifest->catalog["disabled"] ?? array();
         $parts = (count($disabled) > 0)

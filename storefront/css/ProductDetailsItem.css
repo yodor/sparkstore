@@ -400,62 +400,8 @@ LABEL {
     max-width:100%;
 }
 
-.side_pane .group.cart_link .module.UniCreditPaymentButton .button {
-    border-color: red;
-    padding:0.2em;
-    height:3.875rem;
-    flex-direction: column;
-}
-
-.side_pane .group.cart_link .module.UniCreditPaymentButton .button SPAN.icon {
-    background-image:url("../images/unicredit-logo.png");
-    background-repeat:no-repeat;
-    background-size:contain;
-    display:block;
-    height:1.5rem;
-    width:100%;
-}
-
-.side_pane .group.cart_link .module.UniCreditPaymentButton .button SPAN.label {
-    font-size:70%;
-    display:block;
-    width:100%;
-    text-align:center;
-    padding:0;
-    margin:0;
-
-}
-
-.side_pane .group.cart_link .module.UniCreditPaymentButton .button SPAN.label:after {
-    content:"";
-}
-
-.side_pane .group.cart_link .module.UniCreditPaymentButton .button:hover {
-    background-color:red;
-    color:white;
-}
-
-.side_pane .group.cart_link .module.TBICreditPaymentButton {
-    border:0;
-    padding:0;
-    margin:0;
-}
-
-.side_pane .group.cart_link .module.TBICreditPaymentButton .button {
-    border:0;
-    padding:0;
-    margin:0;
-}
-
 .side_pane .group:empty {
     display:none;
-}
-
-.side_pane .group.cart_link #tbiButton {
-    height:3.875rem;
-    max-height:3.875rem;
-    box-sizing:border-box;
-    margin-top:30px;
 }
 
 .side_pane .group.pricing {

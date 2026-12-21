@@ -9,7 +9,7 @@ include_once("store/utils/SellableItem.php");
 include_once("mailers/MailPreviews.php");
 
 MailPreviews::SetAddress("fast_orders", tr("Fast orders"), (string)Spark::Get(StoreConfig::ORDER_EMAIL),
-    tr("Content > Config > Orders and stock: 'Email (For receiving orders)', else config/store.php: ORDER_EMAIL"));
+    tr("Orders > Settings (a shop) or Content > Config > Enquiries (a catalog): 'Email (For receiving orders)', else config/store.php: ORDER_EMAIL"));
 
 return array(
     "fast_order_admin" => array(tr("Fast order - to the shop"), function () : Mailer {

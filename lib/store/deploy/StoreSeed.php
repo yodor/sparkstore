@@ -2,6 +2,21 @@
 include_once("deploy/SiteDeployment.php");
 include_once("storage/ImageStorageObject.php");
 include_once("store/utils/ProductCombinations.php");
+include_once("store/beans/BrandsBean.php");
+include_once("store/beans/SectionsBean.php");
+include_once("store/beans/AttributesBean.php");
+include_once("store/beans/ProductClassesBean.php");
+include_once("store/beans/ProductClassAttributesBean.php");
+include_once("store/beans/VariantOptionsBean.php");
+include_once("store/beans/ProductsBean.php");
+include_once("store/beans/ProductPhotosBean.php");
+include_once("store/beans/ProductClassAttributeValuesBean.php");
+include_once("store/beans/ProductSectionsBean.php");
+include_once("store/beans/ProductFeaturesBean.php");
+include_once("store/beans/ProductVariantsBean.php");
+include_once("store/beans/ProductVariantPhotosBean.php");
+include_once("store/beans/ProductCategoryPhotosBean.php");
+include_once("store/beans/ContactAddressesBean.php");
 
 /**
  * The catalog of a store manifest's seed - checked (Check) and written into the database once (Seed): what is
@@ -15,6 +30,9 @@ include_once("store/utils/ProductCombinations.php");
  *       "options"    => array("Размер" => array("S", "M", "L")),                  //the options of the class
  *   )),
  *   "category_photos" => array("Книги" => array("seed/catalog/books.webp")),       //category path => photos
+ *   "addresses" => array(array("city" => "София", "address" => "ул. Примерна 1", "phone" => "0888 000 000",
+ *       "email" => "info@...", "working_hours" => "Пн - Пт 9:00 - 18:00", "map_url" => "https://...",
+ *       "footer" => true)),                                                        //Content > Addresses
  *   "products" => array(array(
  *       "name" => "Тениска Планина", "category" => "Дрехи/Тениски", "brand" => "Северен вятър", "class" => "Дреха",
  *       "price" => 34.90, "promo_price" => 29.90, "stock" => 20, "sections" => array("Нови"),
@@ -31,7 +49,10 @@ include_once("store/utils/ProductCombinations.php");
 class StoreSeed
 {
     //the seed entries of the store (SiteManifest::$LayerSeedKeys)
-    const array KEYS = array("brands", "sections", "options", "classes", "category_photos", "products");
+    const array KEYS = array("brands", "sections", "options", "classes", "category_photos", "products", "addresses");
+
+    //the fields of a seed address (ContactAddressesBean)
+    const array ADDRESS_FIELDS = array("city", "address", "phone", "email", "working_hours", "map_url", "footer");
 
     const array PRODUCT_KEYS = array("name", "category", "brand", "class", "price", "promo_price", "stock", "sections",
                                      "description", "features", "attributes", "photos", "options", "variants",
@@ -110,6 +131,7 @@ class StoreSeed
             if (!is_array($value)) throw new Exception("manifest seed '$name': a list");
             return $value;
         };
+        StoreSeed::CheckAddresses($seed["addresses"] ?? array());
 
         $brands = array();
         foreach ($list("brands", $seed["brands"] ?? array()) as $name => $summary) {
@@ -212,6 +234,21 @@ class StoreSeed
     }
 
     /**
+     * The addresses of the seed: a list, each with a city or an address, only the known fields
+     * @throws Exception
+     */
+    public static function CheckAddresses(mixed $addresses) : void
+    {
+        if (!is_array($addresses)) throw new Exception("manifest seed 'addresses': a list");
+        foreach ($addresses as $index => $address) {
+            if (!is_array($address)) throw new Exception("manifest seed address $index: an array of " . implode(", ", StoreSeed::ADDRESS_FIELDS));
+            $unknown = array_diff(array_keys($address), StoreSeed::ADDRESS_FIELDS);
+            if (count($unknown) > 0) throw new Exception("manifest seed address $index: " . implode(", ", StoreSeed::ADDRESS_FIELDS) . " - not " . implode(", ", $unknown));
+            if (trim((string)($address["city"] ?? "")) === "" && trim((string)($address["address"] ?? "")) === "") throw new Exception("manifest seed address $index: a city or an address");
+        }
+    }
+
+    /**
      * The catalog in the --validate summary
      * @return string[] the lines
      */
@@ -222,6 +259,9 @@ class StoreSeed
         $names = fn(array $values) : string => implode(", ", array_map(fn($key, $value) => is_int($key) ? (string)$value : (string)$key, array_keys($values), $values));
         if (count($seed["brands"] ?? array()) > 0) $lines[] = "brands: " . $names($seed["brands"]);
         if (count($seed["sections"] ?? array()) > 0) $lines[] = "sections: " . implode(", ", $seed["sections"]);
+        foreach ($seed["addresses"] ?? array() as $address) {
+            $lines[] = "address: " . trim(implode(", ", array_filter(array((string)($address["city"] ?? ""), (string)($address["address"] ?? ""))))) . (!empty($address["footer"]) ? " (in the page footer)" : "");
+        }
         foreach ($seed["options"] ?? array() as $option => $values) $lines[] = "main option '$option': " . implode(", ", array_keys(StoreSeed::Values($values)));
         foreach ($seed["classes"] ?? array() as $class => $data) {
             $options = array_map(fn($option, $values) => "$option (" . implode(", ", array_keys(StoreSeed::Values($values))) . ")", array_keys($data["options"] ?? array()), $data["options"] ?? array());
@@ -262,11 +302,6 @@ class StoreSeed
      */
     public function seed(SiteManifest $manifest) : void
     {
-        foreach (array("Brands", "Sections", "Attributes", "ProductClasses", "ProductClassAttributes", "VariantOptions",
-                       "Products", "ProductPhotos", "ProductClassAttributeValues", "ProductSections", "ProductFeatures",
-                       "ProductVariants", "ProductVariantPhotos", "ProductCategoryPhotos") as $bean) {
-            include_once("store/beans/{$bean}Bean.php");
-        }
         $seed = $manifest->seed;
 
         $brands = new BrandsBean();
@@ -397,6 +432,19 @@ class StoreSeed
             }
         }
         $this->say("category photos", $added, $present);
+
+        //the addresses (Content > Addresses) - one by its city and address
+        $addresses = new ContactAddressesBean();
+        $added = $present = 0;
+        foreach ($seed["addresses"] ?? array() as $address) {
+            $values = array();
+            foreach (StoreSeed::ADDRESS_FIELDS as $field) {
+                if (!array_key_exists($field, $address)) continue;
+                $values[$field] = ($field === "footer") ? (empty($address[$field]) ? 0 : 1) : trim((string)$address[$field]);
+            }
+            $this->find($addresses, array("city" => $values["city"] ?? "", "address" => $values["address"] ?? ""), array_diff_key($values, array("city" => 1, "address" => 1)), $added, $present);
+        }
+        $this->say("addresses", $added, $present);
     }
 
     protected function say(string $what, int $added, int $present) : void

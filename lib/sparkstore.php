@@ -35,9 +35,7 @@ Spark::Set(Config::STORAGE_ITEM_SLUG, TRUE);
 Spark::Set(StoreConfig::ORDER_EMAIL, Spark::Get(Config::DEFAULT_SERVICE_EMAIL));
 
 
-Spark::Set("UNICREDIT_KEY_FILE", Spark::Get("CACHE_PATH")."/../certs/avalon_private_key.pem");
-Spark::Set("UNICREDIT_CERT_FILE", Spark::Get("CACHE_PATH")."/../certs/avalon_cert.pem");
-//Spark::Set("TBI_UID", "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx");
+//the credit buttons of the product page (UniCredit, TBI) are plugins (sparkplugins) - ProductButtons
 
 
 

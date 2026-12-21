@@ -3,11 +3,13 @@ include_once("forms/InputForm.php");
 include_once("input/DataInputFactory.php");
 include_once("store/utils/ProductPageSettings.php");
 include_once("store/utils/CatalogParts.php");
+include_once("features/Features.php");
 
 /**
  * Content > Config (section store_config) - in tabs (content.config.php, FormRenderer::setGroupTabs):
- * the store, orders and stock, the product page, the product lists, the footer, the credit modules. One Save sends
- * them all. The settings are keyed by the input names - the groups only arrange them.
+ * the store, the enquiries (a catalog - a shop has them in Orders > Settings), the product page, the product lists,
+ * the social links. One Save sends them all. The settings are keyed by the input names - the
+ * groups only arrange them.
  */
 class SparkStoreConfigForm extends InputForm
 {
@@ -31,20 +33,19 @@ class SparkStoreConfigForm extends InputForm
         $field = DataInputFactory::Create(InputType::TEXT, "tawkto_id", "Tawk.to Chat Plugin ID", 0);
         $this->addInput($field, $grp_store);
 
-        //orders and stock
-        $grp_orders = new InputGroup("orders", "Orders and stock");
-        $grp_orders->setDescription("Where the orders go and what an order does to the stock. The phone is also the one of the phone order button.");
-        $this->addGroup($grp_orders);
+        //the enquiries of a catalog: where the enquiries and the fast orders go, the phone of the phone order button -
+        //a shop has them in Orders > Settings (OrdersConfigForm, with the stock setting)
+        if (!Features::Enabled("shop")) {
+            $grp_enquiries = new InputGroup("enquiries", "Enquiries");
+            $grp_enquiries->setDescription("Where the enquiries and the fast orders go. The phone is also the one of the phone order button.");
+            $this->addGroup($grp_enquiries);
 
-        $field = DataInputFactory::Create(InputType::TEXT, "email_orders", "Email (For receiving orders)", 0);
-        $this->addInput($field, $grp_orders);
+            $field = DataInputFactory::Create(InputType::TEXT, "email_orders", "Email (For receiving orders)", 0);
+            $this->addInput($field, $grp_enquiries);
 
-        $field = DataInputFactory::Create(InputType::TEXT, "phone_orders", "Phone (For receiving orders)", 0);
-        $this->addInput($field, $grp_orders);
-
-        $field = DataInputFactory::Create(InputType::CHECKBOX, ProductPageSettings::ORDERS_TAKE_STOCK, "Take the ordered pieces off the stock", 0);
-        $field->setValue(0);
-        $this->addInput($field, $grp_orders);
+            $field = DataInputFactory::Create(InputType::TEXT, "phone_orders", "Phone (For receiving orders)", 0);
+            $this->addInput($field, $grp_enquiries);
+        }
 
         //the product page of the catalog - the buttons on until saved off; the order buttons come with the features
         $grp_productPage = new InputGroup("productPage", "Product Page");
@@ -97,61 +98,20 @@ class SparkStoreConfigForm extends InputForm
         $field = DataInputFactory::Create(InputType::MCE_TEXTAREA, "product_list_footer", "All products list footer (When no category is selected)", 0);
         $this->addInput($field, $grp_lists);
 
-        //the footer: the round buttons, the info texts
-        $grp_footer = new InputGroup("footer", "Footer");
-        $grp_footer->setDescription("The round buttons of the site footer (an empty address - no button) and the info texts of the page footer.");
-        $this->addGroup($grp_footer);
+        //the round buttons of the site footer - the contacts of the page footer are the addresses of Content > Addresses
+        //marked 'Show in the page footer'
+        $grp_social = new InputGroup("social", "Social links");
+        $grp_social->setDescription("The round buttons of the site footer - an empty address, no button. The contacts of the page footer: Content > Addresses, 'Show in the page footer'.");
+        $this->addGroup($grp_social);
 
         $field = DataInputFactory::Create(InputType::TEXT, "facebook_url", "Facebook URL", 0);
-        $this->addInput($field, $grp_footer);
+        $this->addInput($field, $grp_social);
 
         $field = DataInputFactory::Create(InputType::TEXT, "instagram_url", "Instagram URL", 0);
-        $this->addInput($field, $grp_footer);
+        $this->addInput($field, $grp_social);
 
         $field = DataInputFactory::Create(InputType::TEXT, "youtube_url", "Youtube URL", 0);
-        $this->addInput($field, $grp_footer);
-
-        $field = DataInputFactory::Create(InputType::TEXTAREA, "maps_url", "Google Maps URL", 0);
-        $this->addInput($field, $grp_footer);
-
-        $field = DataInputFactory::Create(InputType::TEXTAREA, "phone_text", "Phone Text", 0);
-        $this->addInput($field, $grp_footer);
-
-        $field = DataInputFactory::Create(InputType::TEXTAREA, "email_text", "Email Text", 0);
-        $this->addInput($field, $grp_footer);
-
-        $field = DataInputFactory::Create(InputType::TEXTAREA, "address_text", "Address Text", 0);
-        $this->addInput($field, $grp_footer);
-
-        $field = DataInputFactory::Create(InputType::TEXTAREA, "working_hours_text", "Working hours Text", 0);
-        $this->addInput($field, $grp_footer);
-
-        //the credit buttons of the product page
-        $grp_modules = new InputGroup("modules", "Credit modules");
-        $grp_modules->setDescription("The accounts of the credit buttons of the product page - TBI and UniCredit.");
-        $this->addGroup($grp_modules);
-
-        $field = DataInputFactory::Create(InputType::TEXT, "tbi_uid", "TBI Store UID", 0);
-        $this->addInput($field, $grp_modules);
-
-        $field = DataInputFactory::Create(InputType::TEXT, "tbi_fusion_style", "TBI Fusion Style", 0);
-        $this->addInput($field, $grp_modules);
-
-        $field = DataInputFactory::Create(InputType::TEXT, "tbi_fusion_script", "TBI Fusion Script", 0);
-        $this->addInput($field, $grp_modules);
-
-        $field = DataInputFactory::Create(InputType::TEXT, "uncr_otp_user", "UniCredit OTP User", 0);
-        $this->addInput($field, $grp_modules);
-
-        $field = DataInputFactory::Create(InputType::TEXT, "uncr_otp_pass", "UniCredit OTP Pass", 0);
-        $this->addInput($field, $grp_modules);
-
-        $field = DataInputFactory::Create(InputType::TEXT, "uncr_kop", "UniCredit KOP", 0);
-        $this->addInput($field, $grp_modules);
-
-        $field = DataInputFactory::Create(InputType::CHECKBOX, "uncr_test", "UniCredit testing environment", 0);
-        $this->addInput($field, $grp_modules);
-
+        $this->addInput($field, $grp_social);
     }
 
 }

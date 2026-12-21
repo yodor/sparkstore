@@ -154,4 +154,7 @@ return array(
     //the cart, the order status
     'Incorrect variant data' => 'Невалидни данни за варианта на продукта',
     'Unable to update this order' => 'Поръчката не може да бъде обновена',
+    //Orders > Settings
+    'Order Settings' => 'Настройки на поръчките',
+    'Where the orders, the enquiries and the fast orders go. The phone is also the one of the phone order button.' => 'Къде отиват поръчките, запитванията и бързите поръчки. Телефонът е и този на бутона за поръчка по телефона.',
 );

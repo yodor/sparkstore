@@ -4,10 +4,12 @@ include_once("components/Button.php");
 include_once("beans/ConfigBean.php");
 include_once("beans/DynamicPagesBean.php");
 include_once("utils/url/DynamicPageURL.php");
+include_once("store/beans/ContactAddressesBean.php");
 
 /**
  * The page footer of the store frame (after the content of every page): two columns - the links to the pages marked
- * 'footer_page', the contacts of the store config (phone, e-mail, address, working hours)
+ * 'footer_page', the contacts - the addresses marked for the footer (Content > Addresses): phone, e-mail, address,
+ * working hours
  */
 class StorePageFooter extends StoreSection
 {
@@ -45,6 +47,52 @@ class StorePageFooter extends StoreSection
             $columnLinks->items()->append($linkButton);
         }
 
+        $contacts = StorePageFooter::Contacts();
+        if (count($contacts) === 0) return;
+
+        $columnAddress = new Container(false);
+        $columnAddress->setComponentClass("column address");
+        $columns->items()->append($columnAddress);
+
+        foreach ($contacts as $items) {
+            $space = new Container(false);
+            $space->setComponentClass("space");
+            $columnAddress->items()->append($space);
+            $this->fillContacts($space, $items);
+        }
+    }
+
+    /**
+     * The contacts of the page footer: one list per address - key (phone, email, location, working_hours) => HTML.
+     * The addresses of Content > Addresses marked 'Show in the page footer', in their order; none marked: the four
+     * texts of the store config of before (phone_text, email_text, address_text, working_hours_text - an older site
+     * until an address is marked).
+     * @return array<int, array<string, string>>
+     */
+    public static function Contacts() : array
+    {
+        $result = array();
+        $bean = new ContactAddressesBean();
+        if ($bean->haveColumn("footer")) {
+            $query = $bean->query("caID", "city", "address", "phone", "email", "working_hours", "position");
+            $query->stmt->where()->match("footer", 1);
+            $query->stmt->order("position", OrderDirection::ASC);
+            $query->exec();
+            while ($row = $query->next()) {
+                $location = trim(implode(", ", array_filter(array(trim((string)$row["city"]), trim((string)$row["address"])), fn($v) => $v !== "")));
+                $items = array(
+                    "phone" => StorePageFooter::Lines((string)$row["phone"]),
+                    "email" => StorePageFooter::Lines((string)$row["email"]),
+                    "location" => StorePageFooter::Lines($location),
+                    "working_hours" => StorePageFooter::Lines((string)$row["working_hours"]),
+                );
+                $items = array_filter($items, fn($v) => $v !== "");
+                if (count($items) > 0) $result[] = $items;
+            }
+            $query->free();
+        }
+        if (count($result) > 0) return $result;
+
         $cfg = ConfigBean::Factory();
         $cfg->setSection("store_config");
         $items = array();
@@ -53,16 +101,20 @@ class StorePageFooter extends StoreSection
             //an empty contact shows nothing (not its icon alone)
             if ($value !== "") $items[$key] = $value;
         }
-        if (count($items) === 0) return;
+        return (count($items) > 0) ? array($items) : array();
+    }
 
-        $columnAddress = new Container(false);
-        $columnAddress->setComponentClass("column address");
-        $columns->items()->append($columnAddress);
+    /**
+     * A text of an address as HTML - escaped, its lines kept
+     */
+    protected static function Lines(string $text) : string
+    {
+        $lines = array_filter(array_map("trim", preg_split('/\R/', trim($text))), fn($v) => $v !== "");
+        return implode("<BR>", array_map(fn($line) => Spark::AttributeValue($line), $lines));
+    }
 
-        $space = new Container(false);
-        $space->setComponentClass("space");
-        $columnAddress->items()->append($space);
-
+    protected function fillContacts(Container $space, array $items) : void
+    {
         foreach ($items as $key => $val) {
             $item = new Container(false);
             $item->setComponentClass("text");

@@ -24,30 +24,6 @@
 
 }
 
-.JSONFormDialog[responder="UniCreditProductFormResponder"] {
-
-}
-
-.JSONFormDialog[responder="UniCreditProductFormResponder"] FORM [field="installmentCount"] {
-    display:none;
-}
-
-.JSONFormDialog[responder="UniCreditProductFormResponder"] FORM [field="monthlyPayment"] {
-    display:none;
-}
-
-.JSONFormDialog[responder="UniCreditProductFormResponder"] .notice .item SPAN {
-    font-weight:bold;
-    white-space: nowrap;
-}
-
-.JSONFormDialog[responder="UniCreditProductFormResponder"] .unilogo {
-    text-align:center;
-    display:block;
-    align-self: center;
-}
-
-
 /* the preview of a product not on sale - only an administrator sees it */
 .PreviewBar {
     display: flex;

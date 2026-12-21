@@ -11,7 +11,7 @@ include_once("mailers/MailPreviews.php");
 
 //the enquiries of a store site go to the shop's address (StoreContactFormResponder, QueryProductFormResponder)
 MailPreviews::SetAddress("enquiries", tr("Enquiries (the contact form, the product query)"), (string)Spark::Get(StoreConfig::ORDER_EMAIL),
-    tr("Content > Config > Orders and stock: 'Email (For receiving orders)', else config/store.php: ORDER_EMAIL"));
+    tr("Orders > Settings (a shop) or Content > Config > Enquiries (a catalog): 'Email (For receiving orders)', else config/store.php: ORDER_EMAIL"));
 
 return array(
     "instock" => array(tr("In stock again - to the client"), function () : Mailer {
