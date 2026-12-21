@@ -7,9 +7,9 @@ include_once("utils/url/DynamicPageURL.php");
 include_once("store/beans/ContactAddressesBean.php");
 
 /**
- * The page footer of the store frame (after the content of every page): two columns - the links to the pages marked
- * 'footer_page', the contacts - the addresses marked for the footer (Content > Addresses): phone, e-mail, address,
- * working hours
+ * The page footer of the store frame (after the content of every page): a column of the links to the pages marked
+ * 'footer_page' and a column per address marked for the footer (Content > Addresses): phone, e-mail, address,
+ * working hours. A column without content is left out.
  */
 class StorePageFooter extends StoreSection
 {
@@ -30,13 +30,10 @@ class StorePageFooter extends StoreSection
     {
         $columns = new Container(false);
         $columns->setComponentClass("columns");
-        $content->items()->append($columns);
-
-        $columnLinks = new Container(false);
-        $columnLinks->setComponentClass("column page_links");
-        $columns->items()->append($columnLinks);
 
         //the pages with the place 'footer_page' (Content > Pages), in their admin order
+        $columnLinks = new Container(false);
+        $columnLinks->setComponentClass("column page_links");
         $dp = new DynamicPagesBean();
         $query = $dp->roleQuery(array(StorePageFooter::PAGE_ROLE), true, "item_title");
         $query->exec();
@@ -46,20 +43,21 @@ class StorePageFooter extends StoreSection
             $linkButton->setTitle($result->get("item_title"));
             $columnLinks->items()->append($linkButton);
         }
+        if ($columnLinks->items()->count() > 0) $columns->items()->append($columnLinks);
 
-        $contacts = StorePageFooter::Contacts();
-        if (count($contacts) === 0) return;
-
-        $columnAddress = new Container(false);
-        $columnAddress->setComponentClass("column address");
-        $columns->items()->append($columnAddress);
-
-        foreach ($contacts as $items) {
+        //a column per address - two shops side by side
+        foreach (StorePageFooter::Contacts() as $items) {
+            $columnAddress = new Container(false);
+            $columnAddress->setComponentClass("column address");
             $space = new Container(false);
             $space->setComponentClass("space");
             $columnAddress->items()->append($space);
             $this->fillContacts($space, $items);
+            $columns->items()->append($columnAddress);
         }
+
+        //nothing to show - no empty band
+        if ($columns->items()->count() > 0) $content->items()->append($columns);
     }
 
     /**

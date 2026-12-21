@@ -13,18 +13,23 @@
     color:white;
 }
 
-/* two columns side by side - one under the other on narrow screens */
+/* the columns side by side (the page links, an address each) - one under the other on narrow screens */
 .pageFooter .columns {
     display:flex;
     flex-wrap:wrap;
     align-items:center;
+    justify-content:center;
     width:100%;
     min-height:12.5rem;
-    margin-bottom:48px;
+    padding-top:1rem;
+    margin-bottom:3rem;
 }
 
 .pageFooter .columns .column {
     flex:1 1 20em;
+    max-width:40em;
+    box-sizing:border-box;
+    padding:0 1rem;
     text-align:center;
     font-size:1.2em;
     line-height:180%;
@@ -45,7 +50,8 @@
 }
 
 .pageFooter .columns .column.address .text {
-    display:block;
+    display:flex;
+    align-items:flex-start;
     text-align:left;
     min-height:2em;
     vertical-align: top;
@@ -53,7 +59,7 @@
 }
 
 .pageFooter .columns .column.address .text .icon {
-    display:inline-block;
+    flex:0 0 2em;
     width:2em;
     height:2em;
     vertical-align: top;
@@ -68,8 +74,8 @@
 }
 
 .pageFooter .columns .column.address .text .value {
-    display:inline-block;
     padding-left:0.5em;
+    padding-top:0.25em;
 }
 
 .pageFooter .columns .column.address .text.phone .icon {
