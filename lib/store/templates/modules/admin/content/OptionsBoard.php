@@ -352,7 +352,7 @@ class OptionsBoard extends StoreBoard
             $confirm = ($value["used"] > 0) ? tr("%s products are sold in '%s' - they will lose this value. Remove it?", (string)$value["used"], $value["value"]) : "";
             $html .= "<span class='tag'>" . self::E($value["value"])
                 . (($value["used"] > 0) ? " <span class='unit'>(" . $value["used"] . ")</span>" : "")
-                . self::Button("unvalue:" . $voID . ":" . $valueID, "×", "", $confirm, tr("Remove") . " " . $value["value"]) . "</span>";
+                . self::RemoveButton("unvalue:" . $voID . ":" . $valueID, $confirm, tr("Remove") . " " . $value["value"]) . "</span>";
         }
         $html .= "</form>";
 

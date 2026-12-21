@@ -72,6 +72,19 @@ abstract class StoreBoard extends TemplateContent
     /**
      * A button doing '$op' - '$confirm': the question asked first
      */
+    /**
+     * A small remove button of a tag: a cross drawn as SVG (a font's '×' looked like '/' in some fonts)
+     */
+    protected static function RemoveButton(string $op, string $confirm, string $aria) : string
+    {
+        $cross = "<svg viewBox='0 0 10 10' width='10' height='10' aria-hidden='true' focusable='false'>"
+            . "<path d='M1.5 1.5 8.5 8.5M8.5 1.5 1.5 8.5' stroke='currentColor' stroke-width='1.6' stroke-linecap='round'/></svg>";
+        return "<button type='submit' name='op' value='" . self::E($op) . "' class='remove'"
+            . " aria-label='" . self::E($aria) . "' title='" . self::E($aria) . "'"
+            . (($confirm !== "") ? " onclick=\"return confirm(" . self::E(Spark::ScriptValue($confirm)) . ")\"" : "")
+            . ">" . $cross . "</button>";
+    }
+
     protected static function Button(string $op, string $label, string $class = "ColorButton", string $confirm = "", string $aria = "") : string
     {
         return "<button type='submit' name='op' value='" . self::E($op) . "' class='" . self::E($class) . "'"

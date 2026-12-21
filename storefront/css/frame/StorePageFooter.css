@@ -108,4 +108,36 @@
     text-decoration:underline;
 }
 
+/* the footer menu (Content > Menus > Footer menu): its columns join the row of the footer */
+.pageFooter .columns nav.FooterMenu {
+    display:contents;
+}
+
+.pageFooter .columns nav.FooterMenu .column {
+    flex:1 1 11em;
+    display:flex;
+    flex-direction:column;
+    gap:0.5em;
+    align-self:flex-start;
+    padding-top:2em;
+}
+
+.pageFooter .columns nav.FooterMenu .heading {
+    font-weight:bold;
+    margin-bottom:0.25em;
+}
+
+.pageFooter .columns nav.FooterMenu .item {
+    color:white;
+    text-decoration:none;
+}
+
+.pageFooter .columns nav.FooterMenu .heading .item {
+    font-weight:bold;
+}
+
+.pageFooter .columns nav.FooterMenu .item:hover {
+    text-decoration:underline;
+}
+
 }

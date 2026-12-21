@@ -5,10 +5,12 @@ include_once("beans/ConfigBean.php");
 include_once("beans/DynamicPagesBean.php");
 include_once("utils/url/DynamicPageURL.php");
 include_once("store/beans/ContactAddressesBean.php");
+include_once("components/FooterMenu.php");
 
 /**
- * The page footer of the store frame (after the content of every page): a column of the links to the pages marked
- * 'footer_page' and a column per address marked for the footer (Content > Addresses): phone, e-mail, address,
+ * The page footer of the store frame (after the content of every page): the footer menu (Content > Menus > Footer
+ * menu - its columns; without one a column of the links to the pages marked 'footer_page') and a column per address
+ * marked for the footer (Content > Addresses): phone, e-mail, address,
  * working hours. A column without content is left out.
  */
 class StorePageFooter extends StoreSection
@@ -31,19 +33,14 @@ class StorePageFooter extends StoreSection
         $columns = new Container(false);
         $columns->setComponentClass("columns");
 
-        //the pages with the place 'footer_page' (Content > Pages), in their admin order
-        $columnLinks = new Container(false);
-        $columnLinks->setComponentClass("column page_links");
-        $dp = new DynamicPagesBean();
-        $query = $dp->roleQuery(array(StorePageFooter::PAGE_ROLE), true, "item_title");
-        $query->exec();
-        while ($result = $query->nextResult()) {
-            $linkButton = Button::Action($result->get("item_title"), DynamicPageURL::Page((int)$result->get("dpID"), (string)$result->get("item_title"))->toString());
-            $linkButton->setComponentClass("item");
-            $linkButton->setTitle($result->get("item_title"));
-            $columnLinks->items()->append($linkButton);
+        //the footer menu (Content > Menus > Footer menu) - its columns; without one the pages marked for the footer
+        $footerMenu = new FooterMenu();
+        if (!$footerMenu->isEmpty()) {
+            $columns->items()->append($footerMenu);
         }
-        if ($columnLinks->items()->count() > 0) $columns->items()->append($columnLinks);
+        else {
+            $this->appendPageLinks($columns);
+        }
 
         //a column per address - two shops side by side
         foreach (StorePageFooter::Contacts() as $items) {
@@ -58,6 +55,25 @@ class StorePageFooter extends StoreSection
 
         //nothing to show - no empty band
         if ($columns->items()->count() > 0) $content->items()->append($columns);
+    }
+
+    /**
+     * The links to the pages with the place 'footer_page' (Content > Pages), in their admin order - one column
+     */
+    protected function appendPageLinks(Container $columns) : void
+    {
+        $columnLinks = new Container(false);
+        $columnLinks->setComponentClass("column page_links");
+        $dp = new DynamicPagesBean();
+        $query = $dp->roleQuery(array(StorePageFooter::PAGE_ROLE), true, "item_title");
+        $query->exec();
+        while ($result = $query->nextResult()) {
+            $linkButton = Button::Action($result->get("item_title"), DynamicPageURL::Page((int)$result->get("dpID"), (string)$result->get("item_title"))->toString());
+            $linkButton->setComponentClass("item");
+            $linkButton->setTitle($result->get("item_title"));
+            $columnLinks->items()->append($linkButton);
+        }
+        if ($columnLinks->items()->count() > 0) $columns->items()->append($columnLinks);
     }
 
     /**

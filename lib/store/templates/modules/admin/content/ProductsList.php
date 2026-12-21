@@ -14,6 +14,7 @@ include_once("store/responders/json/SectionChooserFormResponder.php");
 include_once("store/responders/json/ImportUpdateFormResponder.php");
 include_once("store/utils/export/ProductExportActions.php");
 include_once("store/utils/feed/CreateFeedAction.php");
+include_once("store/utils/SectionBulkAction.php");
 include_once("components/InlineScript.php");
 include_once("store/beans/ProductViewLogBean.php");
 include_once("store/utils/CatalogParts.php");
@@ -378,6 +379,11 @@ class ProductsList extends BeanList {
         $bulk = $this->enableSelection();
         $bulk->addAction(new UpdateBulkAction("show", tr("Show"), array("visible" => 1)));
         $bulk->addAction(new UpdateBulkAction("hide", tr("Hide"), array("visible" => 0)));
+        //into a section / out of it - the section chosen in a dialog
+        if (CatalogParts::Enabled(CatalogParts::SECTIONS) && count(SectionBulkAction::Sections()) > 0) {
+            $bulk->addAction(new SectionBulkAction(SectionBulkAction::ADD));
+            $bulk->addAction(new SectionBulkAction(SectionBulkAction::REMOVE));
+        }
         $bulk->addAction(new ExportEditCSVAction());
         $bulk->addAction(new CatalogArchiveAction());
         $bulk->addAction(new CreateFeedAction());

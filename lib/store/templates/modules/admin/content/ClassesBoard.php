@@ -246,7 +246,7 @@ class ClassesBoard extends StoreBoard
             $confirm = ($attribute["filled"] > 0) ? tr("%s products of the class lose their '%s'. Remove it from the class?", (string)$attribute["filled"], $attribute["name"]) : "";
             $html .= "<span class='tag'>" . self::E($attribute["name"])
                 . (($attribute["unit"] !== "") ? " <span class='unit'>" . self::E($attribute["unit"]) . "</span>" : "")
-                . self::Button("remove_attribute:" . $pcaID, "×", "", $confirm, tr("Remove") . " " . $attribute["name"]) . "</span>";
+                . self::RemoveButton("remove_attribute:" . $pcaID, $confirm, tr("Remove") . " " . $attribute["name"]) . "</span>";
         }
         $html .= "</form>";
 

@@ -469,4 +469,10 @@ return array(
     'Where the enquiries and the fast orders go. The phone is also the one of the phone order button.' => 'Къде отиват запитванията и бързите поръчки. Телефонът е и този на бутона за поръчка по телефона.',
     'Social links' => 'Социални връзки',
     'The round buttons of the site footer - an empty address, no button. The contacts of the page footer: Content > Addresses, \'Show in the page footer\'.' => 'Кръглите бутони във футъра на сайта - празен адрес, без бутон. Контактите във футъра на страницата: Съдържание > Адреси, „Показване във футъра на страницата“.',
+    'Add to section...' => 'Добави в секция...',
+    'Remove from section...' => 'Премахни от секция...',
+    'Add the products to the section' => 'Добави продуктите в секцията',
+    'Remove the products from the section' => 'Премахни продуктите от секцията',
+    'Added to \'%s\': %s' => 'Добавени в \'%s\': %s',
+    'Removed from \'%s\'' => 'Премахнати от \'%s\'',
 );
